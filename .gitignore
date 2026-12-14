@@ -1,0 +1,69 @@
+# =============================================================================
+# CloudTrail Sentinel — variables d'environnement ignorées par Git
+# Copier `.env.example` vers `.env` pour une configuration locale.
+# =============================================================================
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# --- Node / Vite -------------------------------------------------------------
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# --- Build & artefacts -------------------------------------------------------
+build/
+dist/
+*.log
+demo/video/take_*.mp4
+report/build/*.aux
+report/build/*.log
+report/build/*.out
+report/build/*.toc
+report/build/*.lof
+report/build/*.lot
+report/build/*.fls
+report/build/*.fdb_latexmk
+report/build/*.synctex.gz
+report/build/*.bbl
+report/build/*.blg
+report/build/*.run.xml
+
+# --- Secrets & données locales ------------------------------------------------
+.env
+.env.local
+backend/uploads/
+backend/cloudtrail_sentinel.db
+*.pem
+*.key
+
+# --- Éditeurs / OS -----------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Cache de recherche privé et sorties de modèles non publiables
+.sentinel-private/
+*.joblib
+*.pkl
+*.skops
+*.onnx
+
+evidence/local/

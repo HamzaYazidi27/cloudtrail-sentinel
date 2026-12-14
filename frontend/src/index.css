@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-sentinel-bg text-slate-200 antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(34, 211, 238, 0.08), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 95% 0%, rgba(14, 165, 233, 0.06), transparent 60%);
+  }
+  ::selection {
+    @apply bg-sentinel-accent/30 text-white;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #24344f transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: #24344f;
+    border-radius: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-sentinel-border bg-sentinel-panel/80 backdrop-blur-sm shadow-panel;
+  }
+  .panel-hover {
+    @apply transition-colors duration-200 hover:border-sentinel-accent/40;
+  }
+  .input {
+    @apply w-full rounded-lg border border-sentinel-border bg-sentinel-panel2 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 outline-none transition focus:border-sentinel-accent/60 focus:ring-2 focus:ring-sentinel-accent/10;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-lg border border-sentinel-border bg-sentinel-panel2 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-sentinel-accent/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply btn border-transparent bg-sentinel-accent/15 text-sentinel-accent hover:bg-sentinel-accent/25;
+  }
+  .btn-ghost {
+    @apply btn border-transparent bg-transparent hover:bg-white/5;
+  }
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .mono {
+    @apply font-mono text-[12px] text-slate-300;
+  }
+  .th {
+    @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .td {
+    @apply px-3 py-2.5 text-[13px] text-slate-300;
+  }
+  .kbd {
+    @apply rounded border border-sentinel-border bg-sentinel-panel2 px-1.5 py-0.5 font-mono text-[10px] text-slate-400;
+  }
+}
+
+:focus-visible{outline:2px solid #38d5fa;outline-offset:3px}
+.text-slate-500,.text-slate-600{color:#95a6bd}
+main,section,article,.panel{min-width:0}
+@media(max-width:640px){.panel{max-width:calc(100vw - 2rem)}main{overflow-wrap:anywhere}}

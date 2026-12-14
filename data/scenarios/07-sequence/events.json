@@ -1,0 +1,158 @@
+{
+  "synthetic": true,
+  "scenarioId": "07-sequence",
+  "scenarioName": "Corrélation de plusieurs actions",
+  "description": "Création d'une clé puis attachement de privilèges administrateur en 12 minutes, puis politique inline très large : séquence caractéristique d'une escalade.",
+  "expected": [
+    {
+      "rule_id": "IAM-003",
+      "severity": "medium",
+      "note": "Clé créée pour un autre utilisateur."
+    },
+    {
+      "rule_id": "IAM-001",
+      "severity": "critical",
+      "note": "AdministratorAccess attaché à svc-bot."
+    },
+    {
+      "rule_id": "IAM-014",
+      "severity": "critical",
+      "note": "Séquence clé → politique privilégiée (SEQ-001)."
+    },
+    {
+      "rule_id": "IAM-008",
+      "severity": "high",
+      "note": "Politique inline avec jokers."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA99F30C99E9D956AC",
+        "arn": "arn:aws:iam::111122223333:user/frank",
+        "accountId": "111122223333",
+        "userName": "frank"
+      },
+      "eventTime": "2026-11-20T13:58:20Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "GetUser",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.20",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-bot"
+      },
+      "responseElements": {},
+      "requestID": "6901b4c5-1dcc-5acf-80d1-c93b03872841",
+      "eventID": "3b595db2-edd1-5fd3-a876-448a9da0e097",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA99F30C99E9D956AC",
+        "arn": "arn:aws:iam::111122223333:user/frank",
+        "accountId": "111122223333",
+        "userName": "frank"
+      },
+      "eventTime": "2026-11-20T14:00:41Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.20",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-bot"
+      },
+      "responseElements": {
+        "accessKey": {
+          "userName": "svc-bot",
+          "status": "Active",
+          "accessKeyId": "AKIA-SYNTHETIC-BOT-01",
+          "createDate": "2026-11-20T14:00:41Z"
+        }
+      },
+      "requestID": "799308b6-5373-5aab-8b0c-cae1be340ae3",
+      "eventID": "1d3904c4-619d-5240-a9c2-35777f64eeed",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA99F30C99E9D956AC",
+        "arn": "arn:aws:iam::111122223333:user/frank",
+        "accountId": "111122223333",
+        "userName": "frank"
+      },
+      "eventTime": "2026-11-20T14:12:09Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "AttachUserPolicy",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.20",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-bot",
+        "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+      },
+      "responseElements": {},
+      "requestID": "2ecbd547-b96d-5f12-8c04-48c17f6c00dd",
+      "eventID": "9c8519ca-c846-533c-8957-f34573b81e63",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA99F30C99E9D956AC",
+        "arn": "arn:aws:iam::111122223333:user/frank",
+        "accountId": "111122223333",
+        "userName": "frank"
+      },
+      "eventTime": "2026-11-20T14:15:33Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "PutRolePolicy",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.20",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "roleName": "svc-bot-role",
+        "policyName": "inline-full",
+        "policyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "Wildcard",
+              "Effect": "Allow",
+              "Action": [
+                "*"
+              ],
+              "Resource": [
+                "*"
+              ]
+            }
+          ]
+        }
+      },
+      "responseElements": {},
+      "requestID": "efb193d0-0655-5448-b603-a9b3c63da939",
+      "eventID": "464f111c-b212-5f5f-9e40-73c4170eeeb4",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

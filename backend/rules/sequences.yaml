@@ -1,0 +1,70 @@
+# =============================================================================
+# CloudTrail Sentinel — Séquences corrélées
+# -----------------------------------------------------------------------------
+# Les étapes sont recherchées dans l'ordre, pour une même identité, à
+# l'intérieur de `window_minutes` mesuré entre le premier et le dernier
+# événement de la séquence.
+# =============================================================================
+version: "1.0"
+
+sequences:
+  - id: SEQ-001
+    rule_id: IAM-014
+    name: "Création de clé puis élévation de privilèges"
+    description: >-
+      Une clé d'accès est créée puis une politique privilégiée est attachée à
+      la même identité : motif typique de persistance suivie d'escalade.
+    window_minutes: 60
+    risk_bonus: 16
+    steps:
+      - event_names: [CreateAccessKey]
+      - event_names: [AttachUserPolicy, PutUserPolicy, AttachGroupPolicy, PutGroupPolicy]
+
+  - id: SEQ-002
+    rule_id: IAM-014
+    name: "Création d'un utilisateur, de sa clé et d'une politique"
+    description: >-
+      Création d'un utilisateur IAM, génération d'une clé d'accès puis
+      attribution d'une politique : provisionnement complet d'un accès.
+    window_minutes: 120
+    risk_bonus: 20
+    steps:
+      - event_names: [CreateUser]
+      - event_names: [CreateAccessKey]
+      - event_names: [AttachUserPolicy, PutUserPolicy, AttachGroupPolicy]
+
+  - id: SEQ-003
+    rule_id: IAM-014
+    name: "Clé d'accès puis modification de relation de confiance"
+    description: >-
+      Création d'une clé d'accès suivie d'une modification de politique de
+      confiance de rôle : préparation d'un accès persistant.
+    window_minutes: 60
+    risk_bonus: 18
+    steps:
+      - event_names: [CreateAccessKey]
+      - event_names: [UpdateAssumeRolePolicy]
+
+  - id: SEQ-004
+    rule_id: IAM-015
+    name: "Blindage de la journalisation puis escalade IAM"
+    description: >-
+      Une action CloudTrail réduisant la visibilité est suivie d'une action IAM
+      sensible : séquence de compromission à criticité maximale.
+    window_minutes: 180
+    risk_bonus: 22
+    steps:
+      - event_names: [StopLogging, DeleteTrail, UpdateTrail, PutEventSelectors]
+      - event_names: [CreateAccessKey, AttachUserPolicy, PutUserPolicy, CreatePolicy, UpdateAssumeRolePolicy, CreateUser, CreateLoginProfile, DeactivateMFADevice]
+
+  - id: SEQ-005
+    rule_id: IAM-014
+    name: "Désactivation MFA puis création de clé"
+    description: >-
+      La désactivation de MFA suivie de la création d'une clé d'accès combine
+      deux mécanismes de contournement des contrôles d'authentification.
+    window_minutes: 120
+    risk_bonus: 20
+    steps:
+      - event_names: [DeactivateMFADevice]
+      - event_names: [CreateAccessKey]

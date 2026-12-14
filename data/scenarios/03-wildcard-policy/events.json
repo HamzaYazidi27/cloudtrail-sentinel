@@ -1,0 +1,142 @@
+{
+  "synthetic": true,
+  "scenarioId": "03-wildcard-policy",
+  "scenarioName": "Politique IAM trop permissive",
+  "description": "Création d'une politique avec Action:* et Resource:*, puis activation d'une version par défaut plus permissive.",
+  "expected": [
+    {
+      "rule_id": "IAM-002",
+      "severity": "high",
+      "note": "Joker sur Action et Resource."
+    },
+    {
+      "rule_id": "IAM-006",
+      "severity": "high",
+      "note": "Version v2 plus permissive activée."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA17F615A445445549",
+        "arn": "arn:aws:iam::111122223333:user/carol",
+        "accountId": "111122223333",
+        "userName": "carol"
+      },
+      "eventTime": "2026-11-18T11:00:31Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreatePolicy",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.14",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "policyName": "TeamFullAccess",
+        "policyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ReadOnly",
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject"
+              ],
+              "Resource": [
+                "arn:aws:s3:::reports/*"
+              ]
+            }
+          ]
+        }
+      },
+      "responseElements": {
+        "policy": {
+          "policyName": "TeamFullAccess",
+          "arn": "arn:aws:iam::111122223333:policy/TeamFullAccess",
+          "defaultVersionId": "v1"
+        }
+      },
+      "requestID": "6977d82e-e8bc-5e30-9e30-24f49b205026",
+      "eventID": "39fcfe51-36a7-5769-a23b-adda1de9b900",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA17F615A445445549",
+        "arn": "arn:aws:iam::111122223333:user/carol",
+        "accountId": "111122223333",
+        "userName": "carol"
+      },
+      "eventTime": "2026-11-18T11:05:12Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreatePolicyVersion",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.14",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "policyArn": "arn:aws:iam::111122223333:policy/TeamFullAccess",
+        "policyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "Wildcard",
+              "Effect": "Allow",
+              "Action": [
+                "*"
+              ],
+              "Resource": [
+                "*"
+              ]
+            }
+          ]
+        },
+        "setAsDefault": false
+      },
+      "responseElements": {
+        "policyVersion": {
+          "versionId": "v2",
+          "isDefaultVersion": false,
+          "createDate": "2026-11-18T11:05:12Z"
+        }
+      },
+      "requestID": "d42f7473-4a18-5ccc-827f-3c6d59489542",
+      "eventID": "252fd515-f165-55fa-bc42-ce2eaeac5b0e",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA17F615A445445549",
+        "arn": "arn:aws:iam::111122223333:user/carol",
+        "accountId": "111122223333",
+        "userName": "carol"
+      },
+      "eventTime": "2026-11-18T11:10:55Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "SetDefaultPolicyVersion",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.14",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "policyArn": "arn:aws:iam::111122223333:policy/TeamFullAccess",
+        "versionId": "v2"
+      },
+      "responseElements": {},
+      "requestID": "a5523022-f447-5eaf-9cbb-02cc1797b32d",
+      "eventID": "4498173d-9725-5a38-a368-ccb914ae61fc",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

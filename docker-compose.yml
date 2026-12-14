@@ -1,0 +1,50 @@
+x-service: &service
+  image: sentinel-local:2
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment:
+    DATABASE_URL: postgresql+psycopg://sentinel:${PG_SECRET:?PG_SECRET requis}@db/sentinel
+    AWS_ENABLED: "false"
+    WORKSPACE: lab
+    AUTH_ENABLED: "true"
+    ENVIRONMENT: development
+    AWS_EC2_METADATA_DISABLED: "true"
+    LOG_LEVEL: WARNING
+  volumes:
+    - state:/state
+  security_opt:
+    - no-new-privileges:true
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${PG_SECRET:?PG_SECRET requis}
+      POSTGRES_DB: sentinel
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U sentinel -d sentinel"]
+      interval: 2s
+      timeout: 4s
+      retries: 35
+  api:
+    <<: *service
+    ports:
+      - "127.0.0.1:${SENTINEL_PORT:-8765}:8000"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz',timeout=4)"]
+      interval: 5s
+      retries: 20
+      timeout: 5s
+  worker:
+    <<: *service
+    profiles: ["worker"]
+    command: ["python","-m","app.worker"]
+volumes:
+  state: {}
+  data: {}

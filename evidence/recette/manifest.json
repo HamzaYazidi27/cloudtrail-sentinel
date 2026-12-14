@@ -1,0 +1,374 @@
+{
+  "run_id": "recette",
+  "recorded_at": "2026-12-14T23:13:02.014323+00:00",
+  "code_sha256": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+  "live_claim": false,
+  "files": {
+    "acceptance.json": "3e34d49130df02b152ac8fa1a0a6e9cc1d429fff77c651059e7cd940b7887c9c",
+    "apres.json": "73a8f514375e49a7dd693447bd374035b6f0034bac61312ac86fd374622f02a8",
+    "avant.json": "1d461ecc9e141e706e8fc9716e980bbd95ba55ef18ff2c3b3996342af27b7f10",
+    "backend.xml": "cecd14f2fb27acdd78049251f90010c4052f8d63c87e986ab6ff329ebb3d001a",
+    "build.txt": "2ced3756438e688bd3779af451e0d2068dd6005adae3ec786ef90b2f6bd59d76",
+    "contre-tests.json": "6d099343b51edf0494292d4e032e3d0a8fd9d021d582ee883b3dccdfa07874ce",
+    "corpus.json": "698cf834153f3b8bf65cdc6f4049ecfdddb00d381da170e5bf427608b63f48da",
+    "courbes-full.svg": "ee99c4e8f2c7b60589d9cd501ab1d7f010054e014cb1d6903d8d235b74f6f838",
+    "courbes-management.svg": "32b0ab967b474b611e4cf142171b14aa04caf69d1ed56eb52055a782cd5751ed",
+    "coverage.txt": "ae6d08b174176a90110fcf1b7b3018adddb2463f03f42e0913e44407f5aeb037",
+    "docker.json": "3a05b8145db190ad39ea830bc27a8930491d76268e16e5b7f16bde766f421d75",
+    "evaluation.json": "fbfa7ed7bf4cb8909164c735021111114fe8b46800d8cae442a7ecc44e51fe9a",
+    "frontend.xml": "23e56993be5854e2c00538f76e5ce9270beed68e90a135ebe8ab7fd30c61546f",
+    "lint.txt": "7973f6bbc9a89d0b851301016a060849a1a99620cc30d6992947c7414d7a33ed",
+    "ml-gele.txt": "43910d09b5b3201cbfb9d022d187f817604d2fcd69907ad72e086f9d48f7ebce",
+    "modeles.png": "c05af00e2b1bbd64be8fdd2e1416892214b169cdaf5a5755b522fcd09331bdce",
+    "npm-audit.json": "ea14e2140732e9a4f4bdc4b526957d77c0abcb817671429ef0b30af4bbc50efd",
+    "portable.json": "c491d46e71b24e406a1812061f6261c139cba994bee5bd300877c54ea6f17367",
+    "protocole.txt": "f7d517d88fa8eb95ebd88c283520e468fe648cf91f6c48fc2601d2656294f723",
+    "python-audit.json": "bbe66c01a63d624c2a366821072783aca6fe2e50d7f25d16dc8845082072ce04",
+    "reevaluation.json": "4c5892314b861d91a7f698f7a807f6730ef00bb606434afcd095e2783c9c916c",
+    "retrain.json": "6ce847fca2c0e42a17d71c943c3f5088fbebef22c9c742916eed940f2dcf0a26",
+    "slices.json": "f826358f2331a26d28a4c7ceaafb2467191b035d1fe26f85ca44d4ca171e5485",
+    "tableau.png": "f65a444ab77098d83da8226c27880bdf88ac388548edd2316a1c59faa3a5a913",
+    "train.json": "1cb916ccc65534a713ad675c635b75adb7b8251b9b051341d417f09a4cf7826d"
+  },
+  "environment": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "python": "3.12.13",
+    "cpu": 10,
+    "memory_GiB": 32,
+    "node": "26.7.0",
+    "npm": "11.19.0",
+    "postgres": "16.15",
+    "chrome": "159.0.8154.59",
+    "sklearn": "1.9.1",
+    "python_packages": 61
+  },
+  "controls": [
+    {
+      "id": "A",
+      "state": "PASS",
+      "command": "python qa/portable.py && python qa/compose_test.py",
+      "proof": {
+        "portable.json": "c491d46e71b24e406a1812061f6261c139cba994bee5bd300877c54ea6f17367",
+        "docker.json": "3a05b8145db190ad39ea830bc27a8930491d76268e16e5b7f16bde766f421d75",
+        "backend.xml": "cecd14f2fb27acdd78049251f90010c4052f8d63c87e986ab6ff329ebb3d001a"
+      },
+      "observed_utc": "2026-12-14T23:12:29.791659+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {
+        "base": "01cf810464b0818d4fb2c42b468eeac26192c8a339e73200cbc27d7346f52f64",
+        "csv": "57a5de9ea9f16a78baea306afcac886ad1120c799d768158307d489b17152cc5",
+        "test": "d5dce3dbdb61ffb935e16cb4728aaca933daa42201a672dfad7387fd168f6eb0",
+        "train": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183"
+      },
+      "exit": 0,
+      "results": {
+        "standalone_runs": 2,
+        "legacy_baselines": 2,
+        "migrations": "0001-0003",
+        "compose_restart": true
+      },
+      "limits": "Cache des données vérifié, secrets aléatoires, worker AWS désactivé."
+    },
+    {
+      "id": "B",
+      "state": "PASS",
+      "command": "make test · npm run build · ruff check --select E9,F63,F7,F82 backend qa · npm run typecheck",
+      "proof": {
+        "backend.xml": "cecd14f2fb27acdd78049251f90010c4052f8d63c87e986ab6ff329ebb3d001a",
+        "frontend.xml": "23e56993be5854e2c00538f76e5ce9270beed68e90a135ebe8ab7fd30c61546f",
+        "coverage.txt": "ae6d08b174176a90110fcf1b7b3018adddb2463f03f42e0913e44407f5aeb037",
+        "lint.txt": "7973f6bbc9a89d0b851301016a060849a1a99620cc30d6992947c7414d7a33ed",
+        "build.txt": "2ced3756438e688bd3779af451e0d2068dd6005adae3ec786ef90b2f6bd59d76"
+      },
+      "observed_utc": "2026-12-14T23:11:30.771125+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {},
+      "exit": 0,
+      "results": {
+        "pytest": 155,
+        "vitest": 18,
+        "coverage_percent": 87,
+        "skipped": 0,
+        "warnings": 1
+      },
+      "limits": "Avertissement de dépréciation Starlette TestClient. Vérification Ruff limitée aux erreurs sélectionnées."
+    },
+    {
+      "id": "C",
+      "state": "PASS",
+      "command": "python mission/probes/initial_api.py --cache <cache> (départ) · sonde SQLite intermédiaire · python qa/acceptance.py (final)",
+      "proof": {
+        "avant.json": "1d461ecc9e141e706e8fc9716e980bbd95ba55ef18ff2c3b3996342af27b7f10",
+        "apres.json": "73a8f514375e49a7dd693447bd374035b6f0034bac61312ac86fd374622f02a8",
+        "acceptance.json": "3e34d49130df02b152ac8fa1a0a6e9cc1d429fff77c651059e7cd940b7887c9c"
+      },
+      "observed_utc": "2026-12-14T23:10:42.349694+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {
+        "train": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183"
+      },
+      "exit": 0,
+      "results": {
+        "http_before": 500,
+        "http_after": 200,
+        "input": 4216,
+        "new_second": 0
+      },
+      "limits": "Les deux sondes SQLite décrivent les étapes historiques. Le code final est contrôlé avec authentification sur PostgreSQL."
+    },
+    {
+      "id": "D",
+      "state": "PASS",
+      "command": "python qa/acceptance.py",
+      "proof": {
+        "acceptance.json": "3e34d49130df02b152ac8fa1a0a6e9cc1d429fff77c651059e7cd940b7887c9c"
+      },
+      "observed_utc": "2026-12-14T23:10:42.349694+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {
+        "train": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183",
+        "base": "01cf810464b0818d4fb2c42b468eeac26192c8a339e73200cbc27d7346f52f64"
+      },
+      "exit": 0,
+      "results": {
+        "restored": 20702,
+        "concurrent": [
+          100,
+          0
+        ],
+        "lease_recovered": true
+      },
+      "limits": "Vérification des effectifs de cinq tables, simulation de bail expiré et relance réelle du serveur."
+    },
+    {
+      "id": "E",
+      "state": "PASS",
+      "command": "python -m pytest tests/test_v2.py (inclus dans make test) · python qa/acceptance.py",
+      "proof": {
+        "backend.xml": "cecd14f2fb27acdd78049251f90010c4052f8d63c87e986ab6ff329ebb3d001a",
+        "acceptance.json": "3e34d49130df02b152ac8fa1a0a6e9cc1d429fff77c651059e7cd940b7887c9c"
+      },
+      "observed_utc": "2026-12-14T23:11:30.770406+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {
+        "train": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183",
+        "base": "01cf810464b0818d4fb2c42b468eeac26192c8a339e73200cbc27d7346f52f64"
+      },
+      "exit": 0,
+      "results": {
+        "files": "JSON, JSONL, gzip",
+        "connectors": "doubles locaux"
+      },
+      "limits": "Aucun appel à AWS."
+    },
+    {
+      "id": "F",
+      "state": "PASS",
+      "command": "python mission/probes/public_data.py --cache <cache> · python backend/study.py train · python backend/study.py evaluate · python qa/slices.py · python qa/figures.py",
+      "proof": {
+        "corpus.json": "698cf834153f3b8bf65cdc6f4049ecfdddb00d381da170e5bf427608b63f48da",
+        "protocole.txt": "f7d517d88fa8eb95ebd88c283520e468fe648cf91f6c48fc2601d2656294f723",
+        "train.json": "1cb916ccc65534a713ad675c635b75adb7b8251b9b051341d417f09a4cf7826d",
+        "evaluation.json": "fbfa7ed7bf4cb8909164c735021111114fe8b46800d8cae442a7ecc44e51fe9a",
+        "ml-gele.txt": "43910d09b5b3201cbfb9d022d187f817604d2fcd69907ad72e086f9d48f7ebce",
+        "retrain.json": "6ce847fca2c0e42a17d71c943c3f5088fbebef22c9c742916eed940f2dcf0a26",
+        "reevaluation.json": "4c5892314b861d91a7f698f7a807f6730ef00bb606434afcd095e2783c9c916c",
+        "slices.json": "f826358f2331a26d28a4c7ceaafb2467191b035d1fe26f85ca44d4ca171e5485",
+        "courbes-full.svg": "ee99c4e8f2c7b60589d9cd501ab1d7f010054e014cb1d6903d8d235b74f6f838",
+        "courbes-management.svg": "32b0ab967b474b611e4cf142171b14aa04caf69d1ed56eb52055a782cd5751ed"
+      },
+      "observed_utc": "2026-12-14T23:08:30.362405+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {
+        "base": "01cf810464b0818d4fb2c42b468eeac26192c8a339e73200cbc27d7346f52f64",
+        "csv": "57a5de9ea9f16a78baea306afcac886ad1120c799d768158307d489b17152cc5",
+        "test": "d5dce3dbdb61ffb935e16cb4728aaca933daa42201a672dfad7387fd168f6eb0",
+        "train": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183"
+      },
+      "exit": 0,
+      "results": {
+        "unique": 44781,
+        "csv": 26550,
+        "eligible": 504,
+        "excluded_windows": 42,
+        "unknown_positive_events": 36
+      },
+      "limits": "TestOn est antérieur au lot RF. Le test chronologique séparé porte sur IF. Données AWS de laboratoire."
+    },
+    {
+      "id": "G",
+      "state": "PASS",
+      "command": "python qa/acceptance.py · make test",
+      "proof": {
+        "acceptance.json": "3e34d49130df02b152ac8fa1a0a6e9cc1d429fff77c651059e7cd940b7887c9c",
+        "modeles.png": "c05af00e2b1bbd64be8fdd2e1416892214b169cdaf5a5755b522fcd09331bdce",
+        "backend.xml": "cecd14f2fb27acdd78049251f90010c4052f8d63c87e986ab6ff329ebb3d001a",
+        "retrain.json": "6ce847fca2c0e42a17d71c943c3f5088fbebef22c9c742916eed940f2dcf0a26"
+      },
+      "observed_utc": "2026-12-14T23:11:30.770406+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {
+        "base": "01cf810464b0818d4fb2c42b468eeac26192c8a339e73200cbc27d7346f52f64",
+        "train": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183"
+      },
+      "exit": 0,
+      "results": {
+        "rows": 4216,
+        "max_error": 0,
+        "tolerance": 1e-10,
+        "ui_checked": true,
+        "example": {
+          "job_id": 1,
+          "version": "356f0e0cef1311517cb01b87a06f7291c2b52519843d5aa77036f1d22e0418bd",
+          "window": "114841a65a3c2a8d21efdbb30a807527ed6399aac1601271310f41de01c2a4fc",
+          "sha256": "e02be01a057c6cfb4ec902487214f7148722b0a886d7e4e8c8cc72d5ea2f767c",
+          "utc": "2026-04-28T06:00:00Z",
+          "rf": 0.9765994073731039,
+          "anomaly": 0.7187742552374619,
+          "action": "GetObject",
+          "rule_score": 0
+        }
+      },
+      "limits": "Observation uniquement, écart entre empreintes de conteneur et macOS documenté."
+    },
+    {
+      "id": "H",
+      "state": "PASS",
+      "command": "python qa/acceptance.py",
+      "proof": {
+        "acceptance.json": "3e34d49130df02b152ac8fa1a0a6e9cc1d429fff77c651059e7cd940b7887c9c",
+        "tableau.png": "f65a444ab77098d83da8226c27880bdf88ac388548edd2316a1c59faa3a5a913",
+        "modeles.png": "c05af00e2b1bbd64be8fdd2e1416892214b169cdaf5a5755b522fcd09331bdce"
+      },
+      "observed_utc": "2026-12-14T23:10:42.349694+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {
+        "train": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183"
+      },
+      "exit": 0,
+      "results": {
+        "job": 1,
+        "id_prefix": "e374de02",
+        "action": "CreatePolicy",
+        "window": "b132cfa707049e44b78f1506ba1b68cb76b5711bb2b20f5c36537eadca414024",
+        "model": "356f0e0cef1311517cb01b87a06f7291c2b52519843d5aa77036f1d22e0418bd",
+        "rf": 0.04692326316522647,
+        "if": 0.6432444769394329,
+        "rule": "IAM-002",
+        "ref": "ALT-D0B4DC88",
+        "status": "investigating"
+      },
+      "limits": "Chrome sans interface. Décision de recette et aucun verdict métier."
+    },
+    {
+      "id": "I",
+      "state": "PASS",
+      "command": "make test · python qa/acceptance.py · npm audit --json · pip-audit --disable-pip --no-deps -r backend/requirements.txt",
+      "proof": {
+        "npm-audit.json": "ea14e2140732e9a4f4bdc4b526957d77c0abcb817671429ef0b30af4bbc50efd",
+        "python-audit.json": "bbe66c01a63d624c2a366821072783aca6fe2e50d7f25d16dc8845082072ce04",
+        "backend.xml": "cecd14f2fb27acdd78049251f90010c4052f8d63c87e986ab6ff329ebb3d001a",
+        "acceptance.json": "3e34d49130df02b152ac8fa1a0a6e9cc1d429fff77c651059e7cd940b7887c9c"
+      },
+      "observed_utc": "2026-12-14T23:11:30.770406+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {},
+      "exit": 0,
+      "results": {
+        "roles": 3,
+        "known_vulnerabilities_reported": 0
+      },
+      "limits": "Dépendances applicatives verrouillées. Pas d’audit du système hôte, des images de base ou de l’infrastructure de production."
+    },
+    {
+      "id": "J",
+      "state": "PASS",
+      "command": "python qa/acceptance.py",
+      "proof": {
+        "acceptance.json": "3e34d49130df02b152ac8fa1a0a6e9cc1d429fff77c651059e7cd940b7887c9c"
+      },
+      "observed_utc": "2026-12-14T23:10:42.349694+00:00",
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {
+        "base": "01cf810464b0818d4fb2c42b468eeac26192c8a339e73200cbc27d7346f52f64",
+        "train": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183"
+      },
+      "exit": 0,
+      "results": [
+        {
+          "input": 500,
+          "new": 500,
+          "analyzed": 1179,
+          "seconds": 0.305,
+          "input_per_second": 1639.2,
+          "api_rss_end_mib": 269.6
+        },
+        {
+          "input": 2000,
+          "new": 1999,
+          "analyzed": 3295,
+          "seconds": 1.0077,
+          "input_per_second": 1984.7,
+          "api_rss_end_mib": 282.4
+        },
+        {
+          "input": 13895,
+          "new": 13887,
+          "analyzed": 19033,
+          "seconds": 6.4112,
+          "input_per_second": 2167.3,
+          "api_rss_end_mib": 271.1
+        }
+      ],
+      "limits": "Un essai par taille, 30 lectures HTTP. RSS de fin, hors files AWS."
+    },
+    {
+      "id": "K",
+      "state": "BLOCKED",
+      "resume": "make aws-check-readonly (autorisation et configuration live requises)",
+      "proof": {},
+      "observed_utc": null,
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {},
+      "exit": null,
+      "results": {
+        "required": "Réponse non vide, validation indépendante et second ajout nul."
+      },
+      "limits": "Aucun compte autorisé."
+    },
+    {
+      "id": "L",
+      "state": "BLOCKED",
+      "resume": "Évaluer un lot privé indépendant après accord et fixation du budget métier",
+      "proof": {},
+      "observed_utc": null,
+      "source_snapshot": "8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe",
+      "environment": "environment",
+      "inputs": {},
+      "exit": null,
+      "results": {
+        "required": "Labels humains indépendants, budget et test prospectif."
+      },
+      "limits": "Absence de données cibles et de verdicts humains."
+    }
+  ],
+  "dist": {
+    "frontend/dist/assets/index-BD3l3c2p.js": "f7f94a030b0a4fdaf00113e01031548a57af1acaf7e4f4573f056e084ab938b3",
+    "frontend/dist/assets/index-DLYjO_Nl.css": "021df562b6e861c738809c26ed5ab1a831b22fa631b2346c5883c9909f2eb06e",
+    "frontend/dist/index.html": "07b81f8d0a90579b1cf0f3d6f2e9ab8397b012f3a8a92052108da325ed8b250e",
+    "frontend/dist/logo.svg": "baec82d33e04a5112c70d61bc4b341f3105e4c0c2c5d7c93f2ba509775070169"
+  },
+  "notes": "Horodatages des preuves assemblées en UTC. Les résultats initiaux sont conservés pour comparaison. Les codes de sortie décrivent les commandes finales réussies."
+}

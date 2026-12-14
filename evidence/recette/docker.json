@@ -1,0 +1,35 @@
+{
+  "utc": "2026-12-14T23:10:52.576280+00:00",
+  "status": "PASS",
+  "services": [
+    "db",
+    "api"
+  ],
+  "worker": "disabled",
+  "hybrid": {
+    "n": 504,
+    "tp": 12,
+    "fp": 75,
+    "fn": 0,
+    "tn": 417
+  },
+  "export_delta": 2.7755575615628914e-16,
+  "version": "5f6994da0b565a58292c6e23f6f24e23f14a0eb77357a39a17c84b83e5cc9ce3",
+  "rf": 4216,
+  "first": {
+    "job": 1,
+    "added": 4216,
+    "analysed": 4216,
+    "alerts": 6
+  },
+  "again": {
+    "job": 2,
+    "added": 0,
+    "analysed": 0,
+    "alerts": 0
+  },
+  "restart": true,
+  "aws_events": 0,
+  "image": "02dfd3678119f4b52530eb72e8041da81fd85304cf5fa2795f9d67eb3e4d2e48",
+  "db_image": "57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777"
+}

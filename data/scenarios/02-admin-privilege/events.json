@@ -1,0 +1,92 @@
+{
+  "synthetic": true,
+  "scenarioId": "02-admin-privilege",
+  "scenarioName": "Attribution de privilèges administrateur",
+  "description": "Un utilisateur IAM attache la politique gérée AdministratorAccess à un compte de service, sans justification.",
+  "expected": [
+    {
+      "rule_id": "IAM-001",
+      "severity": "critical",
+      "note": "Politique administrateur attachée à une autre identité."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEF45D39704115F5E",
+        "arn": "arn:aws:iam::111122223333:user/bob",
+        "accountId": "111122223333",
+        "userName": "bob"
+      },
+      "eventTime": "2026-11-18T10:01:12Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "DescribeAccountAttributes",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.12",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {},
+      "responseElements": {},
+      "requestID": "51c77662-ba15-540a-a736-024f784c1175",
+      "eventID": "c1d03420-bf0a-533b-8b77-0f113301510d",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEF45D39704115F5E",
+        "arn": "arn:aws:iam::111122223333:user/bob",
+        "accountId": "111122223333",
+        "userName": "bob"
+      },
+      "eventTime": "2026-11-18T10:05:44Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "AttachUserPolicy",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.12",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-reporting",
+        "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+      },
+      "responseElements": {},
+      "requestID": "a5a72aad-c1f0-5a57-bbf6-663dfbbb1b78",
+      "eventID": "bdc4bbaf-ab6a-518f-bee5-ae5b358d7935",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAEF45D39704115F5E",
+        "arn": "arn:aws:iam::111122223333:user/bob",
+        "accountId": "111122223333",
+        "userName": "bob"
+      },
+      "eventTime": "2026-11-18T10:06:03Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "ListAttachedUserPolicies",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.12",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-reporting"
+      },
+      "responseElements": {},
+      "requestID": "0de21f43-4fce-51ce-ac25-c22a678c0b83",
+      "eventID": "a57c44ec-c896-544b-ac5c-e93515773dd0",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

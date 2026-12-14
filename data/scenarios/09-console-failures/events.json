@@ -1,0 +1,217 @@
+{
+  "synthetic": true,
+  "scenarioId": "09-console-failures",
+  "scenarioName": "Multiples échecs de connexion",
+  "description": "Cinq échecs ConsoleLogin en trois minutes suivis d'une connexion réussie sans MFA : motif de password spraying suivi d'un accès.",
+  "expected": [
+    {
+      "rule_id": "IAM-011",
+      "severity": "high",
+      "note": "Série d'échecs d'authentification."
+    },
+    {
+      "rule_id": "IAM-011",
+      "severity": "high",
+      "note": "Connexion réussie sans MFA."
+    },
+    {
+      "rule_id": "IAM-013",
+      "severity": "medium",
+      "note": "IP de la connexion finale jamais observée."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAE8ADC2328C1850C8",
+        "arn": "arn:aws:iam::111122223333:user/grace",
+        "accountId": "111122223333",
+        "userName": "grace"
+      },
+      "eventTime": "2026-11-20T08:30:11Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+      "requestParameters": {},
+      "responseElements": {
+        "ConsoleLogin": "Failure",
+        "MFAUsed": "No"
+      },
+      "requestID": "6273ba7f-7050-59ca-84ef-d813bed42572",
+      "eventID": "b0f8c9a6-f7f1-5aa8-85e1-02e9f0c4dfea",
+      "eventType": "AwsConsoleSignIn",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333",
+      "additionalEventData": {
+        "LoginTo": "https://111122223333.signin.aws.amazon.com/console",
+        "MobileVersion": "No"
+      },
+      "errorCode": "AuthenticationFailed"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAE8ADC2328C1850C8",
+        "arn": "arn:aws:iam::111122223333:user/grace",
+        "accountId": "111122223333",
+        "userName": "grace"
+      },
+      "eventTime": "2026-11-20T08:31:05Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+      "requestParameters": {},
+      "responseElements": {
+        "ConsoleLogin": "Failure",
+        "MFAUsed": "No"
+      },
+      "requestID": "39eb29ff-ebdc-509d-a70e-36ed260963ae",
+      "eventID": "bff499fd-d335-51a0-9779-77282efced84",
+      "eventType": "AwsConsoleSignIn",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333",
+      "additionalEventData": {
+        "LoginTo": "https://111122223333.signin.aws.amazon.com/console",
+        "MobileVersion": "No"
+      },
+      "errorCode": "AuthenticationFailed"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAE8ADC2328C1850C8",
+        "arn": "arn:aws:iam::111122223333:user/grace",
+        "accountId": "111122223333",
+        "userName": "grace"
+      },
+      "eventTime": "2026-11-20T08:31:52Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+      "requestParameters": {},
+      "responseElements": {
+        "ConsoleLogin": "Failure",
+        "MFAUsed": "No"
+      },
+      "requestID": "69e7fa58-f1c1-51b5-a5f0-fb35a72aae90",
+      "eventID": "008e3365-450d-5f6b-98dc-fb73c591ed1a",
+      "eventType": "AwsConsoleSignIn",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333",
+      "additionalEventData": {
+        "LoginTo": "https://111122223333.signin.aws.amazon.com/console",
+        "MobileVersion": "No"
+      },
+      "errorCode": "AuthenticationFailed"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAE8ADC2328C1850C8",
+        "arn": "arn:aws:iam::111122223333:user/grace",
+        "accountId": "111122223333",
+        "userName": "grace"
+      },
+      "eventTime": "2026-11-20T08:32:40Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+      "requestParameters": {},
+      "responseElements": {
+        "ConsoleLogin": "Failure",
+        "MFAUsed": "No"
+      },
+      "requestID": "9b891805-a171-5c27-94ca-8a3e7e8b75d0",
+      "eventID": "4e892bad-c59c-5590-a48e-77485ea9ea8a",
+      "eventType": "AwsConsoleSignIn",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333",
+      "additionalEventData": {
+        "LoginTo": "https://111122223333.signin.aws.amazon.com/console",
+        "MobileVersion": "No"
+      },
+      "errorCode": "AuthenticationFailed"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAE8ADC2328C1850C8",
+        "arn": "arn:aws:iam::111122223333:user/grace",
+        "accountId": "111122223333",
+        "userName": "grace"
+      },
+      "eventTime": "2026-11-20T08:33:29Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+      "requestParameters": {},
+      "responseElements": {
+        "ConsoleLogin": "Failure",
+        "MFAUsed": "No"
+      },
+      "requestID": "e032da69-8617-5217-979c-840383dfb368",
+      "eventID": "c7cf09c5-e7e2-55f8-a0b4-a498dae474d7",
+      "eventType": "AwsConsoleSignIn",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333",
+      "additionalEventData": {
+        "LoginTo": "https://111122223333.signin.aws.amazon.com/console",
+        "MobileVersion": "No"
+      },
+      "errorCode": "AuthenticationFailed"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAE8ADC2328C1850C8",
+        "arn": "arn:aws:iam::111122223333:user/grace",
+        "accountId": "111122223333",
+        "userName": "grace"
+      },
+      "eventTime": "2026-11-20T08:35:10Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.24",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+      "requestParameters": {},
+      "responseElements": {
+        "ConsoleLogin": "Success",
+        "MFAUsed": "No"
+      },
+      "requestID": "d34a9464-1abc-5525-abd9-c25a3d5a8655",
+      "eventID": "af966dc0-1178-5eb7-bb14-340f4b8f85b1",
+      "eventType": "AwsConsoleSignIn",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333",
+      "additionalEventData": {
+        "LoginTo": "https://111122223333.signin.aws.amazon.com/console",
+        "MobileVersion": "No"
+      },
+      "errorCode": null
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "days": {
+    "2026-02-17": {
+      "flags": 8,
+      "positive": 0,
+      "windows": 48
+    },
+    "2026-02-18": {
+      "flags": 55,
+      "positive": 0,
+      "windows": 264
+    },
+    "2026-04-04": {
+      "flags": 24,
+      "positive": 12,
+      "windows": 192
+    }
+  },
+  "episode_definition": "acteur stable, scénario, fenêtres positives consécutives de 15 min",
+  "episodes": 20,
+  "events": 44781,
+  "flagged_episodes": 20,
+  "flagged_positive": 12,
+  "flags": 87,
+  "flags_per_observed_day": 29.0,
+  "identity": {
+    "AWSAccount": {
+      "AP": 1.0,
+      "alerts": 9,
+      "f1": 0.4,
+      "false_per_1000": 0.0,
+      "fn": 27,
+      "fp": 0,
+      "n": 144,
+      "positives": 36,
+      "precision": 1.0,
+      "prevalence": 0.25,
+      "recall": 0.25,
+      "tn": 108,
+      "tp": 9
+    },
+    "AWSService": {
+      "AP": 0.128731,
+      "alerts": 0,
+      "f1": 0.0,
+      "false_per_1000": 0.0,
+      "fn": 76,
+      "fp": 0,
+      "n": 1506,
+      "positives": 76,
+      "precision": null,
+      "prevalence": 0.050465,
+      "recall": 0.0,
+      "tn": 1430,
+      "tp": 0
+    },
+    "AssumedRole": {
+      "AP": 0.018021,
+      "alerts": 1201,
+      "f1": 0.034036,
+      "false_per_1000": 72.06547,
+      "fn": 12,
+      "fp": 1180,
+      "n": 16407,
+      "positives": 33,
+      "precision": 0.017485,
+      "prevalence": 0.002011,
+      "recall": 0.636364,
+      "tn": 15194,
+      "tp": 21
+    },
+    "IAMUser": {
+      "AP": 0.595116,
+      "alerts": 644,
+      "f1": 0.404021,
+      "false_per_1000": 5.872483,
+      "fn": 1817,
+      "fp": 21,
+      "n": 6016,
+      "positives": 2440,
+      "precision": 0.967391,
+      "prevalence": 0.405585,
+      "recall": 0.255328,
+      "tn": 3555,
+      "tp": 623
+    },
+    "Unknown": {
+      "AP": null,
+      "alerts": 0,
+      "f1": null,
+      "false_per_1000": 0.0,
+      "fn": 0,
+      "fp": 0,
+      "n": 6,
+      "positives": 0,
+      "precision": null,
+      "prevalence": 0.0,
+      "recall": null,
+      "tn": 6,
+      "tp": 0
+    }
+  },
+  "independent_groups_established": false,
+  "mixed_fp_services": {
+    "dynamodb.amazonaws.com": 17,
+    "iam.amazonaws.com": 18,
+    "kms.amazonaws.com": 1,
+    "lambda.amazonaws.com": 14,
+    "s3.amazonaws.com": 25
+  },
+  "partition_id_hashes": {
+    "base": "03f257d9531e064b51cf4da28d44199400b94da634e5e5c6f28f5021390b7e4f",
+    "test": "2ddcb6eaf6310b552a0f7eaf0e01880d4724111ae0e960373339f444924d3811",
+    "train": "754b46eaa31d6041bcfcd74bd0c4b0591ddec36b9d6a6facbe9f9c74d023c230"
+  },
+  "stable_actor_overlap": {
+    "base-test": 0,
+    "train-test": 0
+  },
+  "unknown_positive_events": 36,
+  "version": "356f0e0cef1311517cb01b87a06f7291c2b52519843d5aa77036f1d22e0418bd",
+  "window_close_delays_s": [
+    27.0,
+    48.0,
+    100.0,
+    135.0,
+    239.0,
+    249.0,
+    502.0,
+    509.0,
+    530.0,
+    539.0,
+    592.0,
+    599.0,
+    677.0,
+    677.0,
+    680.0,
+    761.0,
+    805.0,
+    856.0,
+    874.0,
+    878.0
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "base": {
+    "bytes": 3778832,
+    "exact_repeats": 9,
+    "first_utc": "2026-02-18T08:50:57Z",
+    "last_utc": "2026-02-20T14:28:53Z",
+    "positive_categories": {},
+    "positive_services": {},
+    "positive_unique": 0,
+    "rows": 16495,
+    "scenario_count": 0,
+    "sha256": "01cf810464b0818d4fb2c42b468eeac26192c8a339e73200cbc27d7346f52f64",
+    "source": "https://github.com/ArielCyber/cloud_log_sampling/blob/18d3f248f4def592f4e86152c3fcb54506fbcbf6/TrainOn/base_a.zip",
+    "unique_categories": {
+      "Data": 4189,
+      "Management": 12297
+    },
+    "unique_event_ids": 16486
+  },
+  "csv": {
+    "bytes": 6940754,
+    "fields": [
+      "awsregion",
+      "errorcode",
+      "eventname",
+      "eventsource",
+      "eventtime",
+      "managementevent",
+      "readonly",
+      "sourceipaddress",
+      "useragent"
+    ],
+    "first_utc": "2026-01-07T07:50:29Z",
+    "id_deduplication": "unavailable",
+    "identity": null,
+    "labels": null,
+    "last_utc": "2026-02-25T17:55:00Z",
+    "rows": 26550,
+    "sha256": "57a5de9ea9f16a78baea306afcac886ad1120c799d768158307d489b17152cc5",
+    "source": "https://github.com/ryan91021/cloudtrail-anomaly-detection/blob/7b788813f34d1094c02871d743d62806d14ff06a/data/dataset.csv"
+  },
+  "test": {
+    "bytes": 4587424,
+    "exact_repeats": 8,
+    "first_utc": "2026-02-17T22:50:27Z",
+    "last_utc": "2026-04-04T23:52:53Z",
+    "positive_categories": {
+      "Data": 2526,
+      "Management": 59
+    },
+    "positive_services": {
+      "iam.amazonaws.com": 6,
+      "s3.amazonaws.com": 2577,
+      "sts.amazonaws.com": 2
+    },
+    "positive_unique": 2585,
+    "rows": 24087,
+    "scenario_count": 10,
+    "sha256": "d5dce3dbdb61ffb935e16cb4728aaca933daa42201a672dfad7387fd168f6eb0",
+    "source": "https://github.com/ArielCyber/cloud_log_sampling/blob/18d3f248f4def592f4e86152c3fcb54506fbcbf6/TestOn/labeled_cloudtrail_a.zip",
+    "unique_categories": {
+      "Data": 14215,
+      "Management": 9864
+    },
+    "unique_event_ids": 24079
+  },
+  "train": {
+    "bytes": 889015,
+    "exact_repeats": 0,
+    "first_utc": "2026-04-27T23:52:48Z",
+    "last_utc": "2026-04-28T06:04:37Z",
+    "positive_categories": {
+      "Data": 522,
+      "Management": 19
+    },
+    "positive_services": {
+      "s3.amazonaws.com": 541
+    },
+    "positive_unique": 541,
+    "rows": 4216,
+    "scenario_count": 3,
+    "sha256": "09694486a5336f6771b8062e9fe269779bb91ec100214ba5f40b31f5c49b8183",
+    "source": "https://github.com/ArielCyber/cloud_log_sampling/blob/18d3f248f4def592f4e86152c3fcb54506fbcbf6/TrainOn/train_labeled_a.zip",
+    "unique_categories": {
+      "Data": 2699,
+      "Management": 1517
+    },
+    "unique_event_ids": 4216
+  }
+}

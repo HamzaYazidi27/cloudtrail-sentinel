@@ -1,0 +1,210 @@
+{
+  "synthetic": true,
+  "scenarioId": "01-normal-activity",
+  "scenarioName": "Activité normale",
+  "description": "Une administratrice effectue des lectures et des opérations IAM légitimes (création d'un compte de service avec ReadOnlyAccess, clé créée pour elle-même depuis le réseau bureautique en heures ouvrées).",
+  "expected": [
+    {
+      "rule_id": "IAM-005",
+      "severity": "low",
+      "note": "AttachUserPolicy non administrateur : audit de faible priorité."
+    },
+    {
+      "rule_id": "IAM-003",
+      "severity": "none",
+      "note": "Clé créée par l'utilisateur pour lui-même : aucune alerte."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC2EF90B902BC5D53",
+        "arn": "arn:aws:iam::111122223333:user/alice",
+        "accountId": "111122223333",
+        "userName": "alice"
+      },
+      "eventTime": "2026-11-18T09:02:11Z",
+      "eventSource": "ec2.amazonaws.com",
+      "eventName": "DescribeInstances",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.10",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {},
+      "responseElements": {},
+      "requestID": "16e68b15-7e37-5851-bc3a-ee1e5a04c2d1",
+      "eventID": "1c6fa15f-4ee3-55e2-9892-e80de9c6cff2",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC2EF90B902BC5D53",
+        "arn": "arn:aws:iam::111122223333:user/alice",
+        "accountId": "111122223333",
+        "userName": "alice"
+      },
+      "eventTime": "2026-11-18T09:05:43Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "ListBuckets",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.10",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {},
+      "responseElements": {},
+      "requestID": "1e1cf5ed-d569-589d-8be4-95dabbe723c4",
+      "eventID": "8319c2df-a3d0-5414-b90b-e20804c4ceee",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC2EF90B902BC5D53",
+        "arn": "arn:aws:iam::111122223333:user/alice",
+        "accountId": "111122223333",
+        "userName": "alice"
+      },
+      "eventTime": "2026-11-18T09:11:02Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "GetUser",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.10",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "alice"
+      },
+      "responseElements": {},
+      "requestID": "c2838fd5-e372-5d09-870a-468ac4706c98",
+      "eventID": "c8a57776-692a-542c-8fc6-d5b64ae95d40",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC2EF90B902BC5D53",
+        "arn": "arn:aws:iam::111122223333:user/alice",
+        "accountId": "111122223333",
+        "userName": "alice"
+      },
+      "eventTime": "2026-11-18T09:20:17Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateUser",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.10",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-reporting"
+      },
+      "responseElements": {
+        "user": {
+          "userName": "svc-reporting",
+          "arn": "arn:aws:iam::111122223333:user/svc-reporting",
+          "createDate": "2026-11-18T09:20:17Z"
+        }
+      },
+      "requestID": "0b0fd73b-c3ef-5394-9173-75683a0fcac1",
+      "eventID": "d70a118c-6cdf-591d-a5d4-96d2657c9909",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC2EF90B902BC5D53",
+        "arn": "arn:aws:iam::111122223333:user/alice",
+        "accountId": "111122223333",
+        "userName": "alice"
+      },
+      "eventTime": "2026-11-18T09:22:05Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "AttachUserPolicy",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.10",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-reporting",
+        "policyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      },
+      "responseElements": {},
+      "requestID": "ba623877-f539-5df8-8da5-fe60fc09f52e",
+      "eventID": "745f12d4-d42e-566d-b4cb-ac45e654ac3f",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC2EF90B902BC5D53",
+        "arn": "arn:aws:iam::111122223333:user/alice",
+        "accountId": "111122223333",
+        "userName": "alice"
+      },
+      "eventTime": "2026-11-18T09:30:48Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.10",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "alice"
+      },
+      "responseElements": {
+        "accessKey": {
+          "userName": "alice",
+          "status": "Active",
+          "accessKeyId": "AKIA-SYNTHETIC-ALICE-01",
+          "createDate": "2026-11-18T09:30:48Z"
+        }
+      },
+      "requestID": "28f3acd8-4df8-56e2-94bb-b8cc489ad54a",
+      "eventID": "16d48ae6-fe70-5e88-a355-7ae2aa1b2919",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC2EF90B902BC5D53",
+        "arn": "arn:aws:iam::111122223333:user/alice",
+        "accountId": "111122223333",
+        "userName": "alice"
+      },
+      "eventTime": "2026-11-18T09:41:29Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "ListRoles",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.10",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {},
+      "responseElements": {},
+      "requestID": "52f72ea2-0924-5e2d-b6e1-c0cb739c7be5",
+      "eventID": "76dba095-2766-538b-8568-6e327e2e74e8",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

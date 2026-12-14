@@ -1,0 +1,24 @@
+{
+  "aws_enabled": false,
+  "connection": "TestClient + SQLite",
+  "input": "train",
+  "pass_1": {
+    "analysis_http": 500,
+    "events_imported": 4216,
+    "events_skipped": 0,
+    "integrity_failure": "iam_identities.arn"
+  },
+  "pass_2": {
+    "analysis_http": 500,
+    "events_imported": 0,
+    "events_skipped": 4216,
+    "integrity_failure": "iam_identities.arn"
+  },
+  "provenance_counter_wrong": true,
+  "rows": 4216,
+  "summary": {
+    "aws_events": 4216,
+    "total_alerts": 0,
+    "total_events": 4216
+  }
+}

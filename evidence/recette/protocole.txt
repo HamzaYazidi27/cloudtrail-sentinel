@@ -1,0 +1,7 @@
+Geler étude public-v1. Score RF >= 0,5, IF > quantile 99 du 20 février. Volume > quantile 99. Règle si score positif. Fusion OR avec RF sur S3, IF et règles. Unité acteur stable x 15 min. TestOn en entier puis Management uniquement. Chronologie avril pour IF uniquement. Aucun réglage sur résultats.
+b1739827f78376fd88ef540cca98583859eccd6d0422602ece78bd69cda1784f  backend/study.py
+43910d09b5b3201cbfb9d022d187f817604d2fcd69907ad72e086f9d48f7ebce  backend/app/services/ml.py
+57330e5fe85c70a1254e741928477abf72aa2e6d924544dc97d8edaf28449041  backend/app/services/detection/engine.py
+c8b35a605b1a64b26ba4c41c1e25ab06d94ada2abf7eaaa3022a99592bbccf59  backend/rules/detection_rules.yaml
+244f842eb77d97704e5603f114db1b35ca03ff7093c5de50d0ee4e0a724856f0  backend/rules/sequences.yaml
+1cb916ccc65534a713ad675c635b75adb7b8251b9b051341d417f09a4cf7826d  evidence/recette/train.json

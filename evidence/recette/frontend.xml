@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="18" failures="0" errors="0" time="0.153428375">
+    <testsuite name="src/__tests__/api.test.ts" timestamp="2026-12-14T23:10:23.756Z" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" time="0.006230875">
+        <testcase classname="src/__tests__/api.test.ts" name="services/api &gt; construit des URLs relatives /api pour les exports CSV et JSON" time="0.000977459">
+        </testcase>
+        <testcase classname="src/__tests__/api.test.ts" name="services/api &gt; expose les 5 niveaux de sévérité et les 4 statuts d’investigation" time="0.000406083">
+        </testcase>
+        <testcase classname="src/__tests__/api.test.ts" name="services/api &gt; interroge /api/health et retourne la charge JSON typée" time="0.00267475">
+        </testcase>
+        <testcase classname="src/__tests__/api.test.ts" name="services/api &gt; filtre les paramètres vides dans les requêtes paginées /api/alerts" time="0.000371792">
+        </testcase>
+        <testcase classname="src/__tests__/api.test.ts" name="services/api &gt; normalise les erreurs HTTP structurées et les pannes réseau en ApiError" time="0.00094075">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/components.test.tsx" timestamp="2026-12-14T23:10:23.758Z" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" time="0.128898666">
+        <testcase classname="src/__tests__/components.test.tsx" name="composants UI et mise en page &gt; affiche les badges de sévérité et de statut en français" time="0.019679625">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="composants UI et mise en page &gt; affiche la jauge RiskMeter avec et sans valeur numérique" time="0.006466708">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="composants UI et mise en page &gt; gère la pagination et désactive les flèches aux bornes" time="0.058990458">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="composants UI et mise en page &gt; affiche Card, Stat, EmptyState, ErrorState et déclenche onRetry" time="0.008675583">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="composants UI et mise en page &gt; rend le logo vectoriel original et l’indicateur HealthPill connecté" time="0.011461041">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="composants UI et mise en page &gt; affiche les modèles et le rôle lecteur, masque les paramètres administratifs" time="0.020952041">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/format.test.ts" timestamp="2026-12-14T23:10:23.759Z" hostname="localhost" tests="7" failures="0" errors="0" skipped="0" time="0.018298834">
+        <testcase classname="src/__tests__/format.test.ts" name="utils/format &gt; retourne un tiret cadratin sur entrée vide ou nulle" time="0.001079416">
+        </testcase>
+        <testcase classname="src/__tests__/format.test.ts" name="utils/format &gt; conserve la chaîne brute si la date est invalide" time="0.000179458">
+        </testcase>
+        <testcase classname="src/__tests__/format.test.ts" name="utils/format &gt; formate correctement une date ISO CloudTrail valide" time="0.012533125">
+        </testcase>
+        <testcase classname="src/__tests__/format.test.ts" name="utils/format &gt; calcule les durées relatives en français" time="0.000231167">
+        </testcase>
+        <testcase classname="src/__tests__/format.test.ts" name="utils/format &gt; tronque les chaînes longues avec points de suspension" time="0.000470583">
+        </testcase>
+        <testcase classname="src/__tests__/format.test.ts" name="utils/format &gt; formate les nombres selon la locale française" time="0.002172417">
+        </testcase>
+        <testcase classname="src/__tests__/format.test.ts" name="utils/format &gt; traduit les 10 catégories de règles IAM en libellés longs et courts" time="0.00063475">
+        </testcase>
+    </testsuite>
+</testsuites>

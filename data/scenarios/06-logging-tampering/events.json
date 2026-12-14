@@ -1,0 +1,228 @@
+{
+  "synthetic": true,
+  "scenarioId": "06-logging-tampering",
+  "scenarioName": "Tentative de réduction de la journalisation",
+  "description": "Un rôle d'administration arrête un Trail, modifie sa configuration, désactive le MFA d'un utilisateur puis crée une clé d'accès.",
+  "expected": [
+    {
+      "rule_id": "IAM-009",
+      "severity": "critical",
+      "note": "StopLogging puis UpdateTrail."
+    },
+    {
+      "rule_id": "IAM-015",
+      "severity": "critical",
+      "note": "Journalisation altérée puis changement IAM."
+    },
+    {
+      "rule_id": "IAM-012",
+      "severity": "high",
+      "note": "MFA désactivé pour alice."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "AROA748DC277DBC954F4:EveSession",
+        "arn": "arn:aws:sts::111122223333:assumed-role/security-admin/EveSession",
+        "accountId": "111122223333",
+        "sessionContext": {
+          "sessionIssuer": {
+            "type": "Role",
+            "principalId": "AROA748DC277DBC954F4",
+            "arn": "arn:aws:iam::111122223333:role/security-admin",
+            "accountId": "111122223333",
+            "userName": "security-admin"
+          },
+          "webIdFederationData": {},
+          "attributes": {
+            "mfaAuthenticated": "false",
+            "creationDate": "2026-11-19T15:00:00Z"
+          }
+        }
+      },
+      "eventTime": "2026-11-19T16:38:12Z",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventName": "DescribeTrails",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.18",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {},
+      "responseElements": {},
+      "requestID": "4d66219c-eb48-5547-bb11-0ed34e2a61d3",
+      "eventID": "73d708ca-8199-520f-8216-a76ad420f9c8",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "AROA748DC277DBC954F4:EveSession",
+        "arn": "arn:aws:sts::111122223333:assumed-role/security-admin/EveSession",
+        "accountId": "111122223333",
+        "sessionContext": {
+          "sessionIssuer": {
+            "type": "Role",
+            "principalId": "AROA748DC277DBC954F4",
+            "arn": "arn:aws:iam::111122223333:role/security-admin",
+            "accountId": "111122223333",
+            "userName": "security-admin"
+          },
+          "webIdFederationData": {},
+          "attributes": {
+            "mfaAuthenticated": "false",
+            "creationDate": "2026-11-19T15:00:00Z"
+          }
+        }
+      },
+      "eventTime": "2026-11-19T16:40:03Z",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventName": "StopLogging",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.18",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "Name": "org-trail"
+      },
+      "responseElements": {},
+      "requestID": "3b945718-03f3-56c0-a541-faa5b84dc5e0",
+      "eventID": "ecd1f224-a370-544a-bf48-f9414357d4cd",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "AROA748DC277DBC954F4:EveSession",
+        "arn": "arn:aws:sts::111122223333:assumed-role/security-admin/EveSession",
+        "accountId": "111122223333",
+        "sessionContext": {
+          "sessionIssuer": {
+            "type": "Role",
+            "principalId": "AROA748DC277DBC954F4",
+            "arn": "arn:aws:iam::111122223333:role/security-admin",
+            "accountId": "111122223333",
+            "userName": "security-admin"
+          },
+          "webIdFederationData": {},
+          "attributes": {
+            "mfaAuthenticated": "false",
+            "creationDate": "2026-11-19T15:00:00Z"
+          }
+        }
+      },
+      "eventTime": "2026-11-19T16:41:47Z",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventName": "UpdateTrail",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.18",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "Name": "org-trail",
+        "S3BucketName": "sentinel-logs-backup",
+        "IncludeGlobalServiceEvents": false
+      },
+      "responseElements": {},
+      "requestID": "49190d07-1196-5f53-9333-696cb1dc634b",
+      "eventID": "52c96a28-ea8f-596e-bdd7-66cc86c7a7a8",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "AROA748DC277DBC954F4:EveSession",
+        "arn": "arn:aws:sts::111122223333:assumed-role/security-admin/EveSession",
+        "accountId": "111122223333",
+        "sessionContext": {
+          "sessionIssuer": {
+            "type": "Role",
+            "principalId": "AROA748DC277DBC954F4",
+            "arn": "arn:aws:iam::111122223333:role/security-admin",
+            "accountId": "111122223333",
+            "userName": "security-admin"
+          },
+          "webIdFederationData": {},
+          "attributes": {
+            "mfaAuthenticated": "false",
+            "creationDate": "2026-11-19T15:00:00Z"
+          }
+        }
+      },
+      "eventTime": "2026-11-19T16:42:30Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "DeactivateMFADevice",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.18",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "alice",
+        "serialNumber": "arn:aws:iam::111122223333:mfa/alice"
+      },
+      "responseElements": {},
+      "requestID": "520c3de2-cc8b-54ee-a6a2-782ac63c568a",
+      "eventID": "b7f9abb3-84e7-5ca6-b73c-87609a5f7963",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "AROA748DC277DBC954F4:EveSession",
+        "arn": "arn:aws:sts::111122223333:assumed-role/security-admin/EveSession",
+        "accountId": "111122223333",
+        "sessionContext": {
+          "sessionIssuer": {
+            "type": "Role",
+            "principalId": "AROA748DC277DBC954F4",
+            "arn": "arn:aws:iam::111122223333:role/security-admin",
+            "accountId": "111122223333",
+            "userName": "security-admin"
+          },
+          "webIdFederationData": {},
+          "attributes": {
+            "mfaAuthenticated": "false",
+            "creationDate": "2026-11-19T15:00:00Z"
+          }
+        }
+      },
+      "eventTime": "2026-11-19T16:45:19Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.18",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-backup"
+      },
+      "responseElements": {
+        "accessKey": {
+          "userName": "svc-backup",
+          "status": "Active",
+          "accessKeyId": "AKIA-SYNTHETIC-BACKUP-01",
+          "createDate": "2026-11-19T16:45:19Z"
+        }
+      },
+      "requestID": "22ff2cf3-e45a-566c-aa00-3325d4b4f6e0",
+      "eventID": "7a81bfbf-5d76-5e37-83a8-15d34ff5425a",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "synthetic": true,
+  "scenarioId": "08-root-activity",
+  "scenarioName": "Activité root inhabituelle",
+  "description": "Connexion console root sans MFA depuis une IP inconnue, puis création d'une clé d'accès pour un utilisateur.",
+  "expected": [
+    {
+      "rule_id": "IAM-011",
+      "severity": "critical",
+      "note": "Connexion console root sans MFA."
+    },
+    {
+      "rule_id": "IAM-010",
+      "severity": "critical",
+      "note": "Action sensible réalisée par root."
+    },
+    {
+      "rule_id": "IAM-003",
+      "severity": "high",
+      "note": "Clé créée par root pour alice."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "Root",
+        "principalId": "111122223333",
+        "arn": "arn:aws:iam::111122223333:root",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-11-20T20:15:02Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+      "requestParameters": {},
+      "responseElements": {
+        "ConsoleLogin": "Success",
+        "MFAUsed": "No"
+      },
+      "requestID": "36d91834-542b-5fc7-90ea-f18a3cc29942",
+      "eventID": "bb8071a0-0213-55d7-b6cf-e732f70b14b2",
+      "eventType": "AwsConsoleSignIn",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333",
+      "additionalEventData": {
+        "LoginTo": "https://111122223333.signin.aws.amazon.com/console",
+        "MobileVersion": "No"
+      },
+      "errorCode": null
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "Root",
+        "principalId": "111122223333",
+        "arn": "arn:aws:iam::111122223333:root",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-11-20T20:17:48Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "alice"
+      },
+      "responseElements": {
+        "accessKey": {
+          "userName": "alice",
+          "status": "Active",
+          "accessKeyId": "AKIA-SYNTHETIC-ROOT-01",
+          "createDate": "2026-11-20T20:17:48Z"
+        }
+      },
+      "requestID": "0c5bdf15-6fd4-5436-815c-db85c1f1dfc4",
+      "eventID": "e4d94947-9c15-578a-aa30-6d54da6912c5",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

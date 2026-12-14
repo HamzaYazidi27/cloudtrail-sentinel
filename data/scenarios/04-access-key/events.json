@@ -1,0 +1,141 @@
+{
+  "synthetic": true,
+  "scenarioId": "04-access-key",
+  "scenarioName": "Création suspecte de clé d'accès",
+  "description": "Un compte compromis crée deux clés pour l'utilisateur alice depuis une IP inconnue à 03:14, après une activité normale la veille.",
+  "expected": [
+    {
+      "rule_id": "IAM-003",
+      "severity": "high",
+      "note": "Clé créée pour un autre utilisateur, IP inconnue, hors heures ouvrées."
+    },
+    {
+      "rule_id": "IAM-004",
+      "severity": "medium",
+      "note": "Deux clés en 20 minutes pour la même cible."
+    },
+    {
+      "rule_id": "IAM-013",
+      "severity": "medium",
+      "note": "IP jamais observée pour mallory."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC1C8E3C81F3A5AC1",
+        "arn": "arn:aws:iam::111122223333:user/mallory",
+        "accountId": "111122223333",
+        "userName": "mallory"
+      },
+      "eventTime": "2026-11-18T16:00:08Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "ListBuckets",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.30",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {},
+      "responseElements": {},
+      "requestID": "80421869-ce34-537e-8629-5f51233af687",
+      "eventID": "ffdfb288-199d-504a-93b1-aa5a5c6784aa",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC1C8E3C81F3A5AC1",
+        "arn": "arn:aws:iam::111122223333:user/mallory",
+        "accountId": "111122223333",
+        "userName": "mallory"
+      },
+      "eventTime": "2026-11-18T16:02:44Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "GetUser",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.30",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "alice"
+      },
+      "responseElements": {},
+      "requestID": "649de921-cb0f-5914-985b-826613dd6990",
+      "eventID": "f5e30879-5fed-5d93-84c7-0edf86384cac",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC1C8E3C81F3A5AC1",
+        "arn": "arn:aws:iam::111122223333:user/mallory",
+        "accountId": "111122223333",
+        "userName": "mallory"
+      },
+      "eventTime": "2026-11-19T03:14:27Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "alice"
+      },
+      "responseElements": {
+        "accessKey": {
+          "userName": "alice",
+          "status": "Active",
+          "accessKeyId": "AKIA-SYNTHETIC-ALICE-02",
+          "createDate": "2026-11-19T03:14:27Z"
+        }
+      },
+      "requestID": "40baee69-e1e5-5506-ba36-a6dfe49d466f",
+      "eventID": "690d40a7-1b87-58d6-bce5-7ce2ae5697b4",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAC1C8E3C81F3A5AC1",
+        "arn": "arn:aws:iam::111122223333:user/mallory",
+        "accountId": "111122223333",
+        "userName": "mallory"
+      },
+      "eventTime": "2026-11-19T03:34:51Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "198.51.100.66",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "alice"
+      },
+      "responseElements": {
+        "accessKey": {
+          "userName": "alice",
+          "status": "Active",
+          "accessKeyId": "AKIA-SYNTHETIC-ALICE-03",
+          "createDate": "2026-11-19T03:34:51Z"
+        }
+      },
+      "requestID": "45f17548-46d2-5c7d-b557-83b7cca47550",
+      "eventID": "9187b6f9-399b-5454-9c42-f0237cdef939",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

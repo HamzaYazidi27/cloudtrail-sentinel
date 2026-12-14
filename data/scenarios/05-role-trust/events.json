@@ -1,0 +1,129 @@
+{
+  "synthetic": true,
+  "scenarioId": "05-role-trust",
+  "scenarioName": "Relation de confiance de rôle suspecte",
+  "description": "La politique de confiance d'un rôle est remplacée par un Principal AWS:* ; un rôle de service EC2 légitime est créé juste après (témoin négatif).",
+  "expected": [
+    {
+      "rule_id": "IAM-007",
+      "severity": "critical",
+      "note": "Principal ouvert et absence de condition."
+    },
+    {
+      "rule_id": "IAM-007",
+      "severity": "none",
+      "note": "Le rôle de service EC2 ne doit pas déclencher d'alerte."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAA20CF63195365551",
+        "arn": "arn:aws:iam::111122223333:user/dave",
+        "accountId": "111122223333",
+        "userName": "dave"
+      },
+      "eventTime": "2026-11-19T15:15:02Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "GetRole",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.16",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "roleName": "SecurityAuditing"
+      },
+      "responseElements": {},
+      "requestID": "aa095449-041e-5304-952b-b10475eafef5",
+      "eventID": "f5572ed6-632d-58ae-a8f3-756fddb15bb9",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAA20CF63195365551",
+        "arn": "arn:aws:iam::111122223333:user/dave",
+        "accountId": "111122223333",
+        "userName": "dave"
+      },
+      "eventTime": "2026-11-19T15:20:36Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "UpdateAssumeRolePolicy",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.16",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "roleName": "SecurityAuditing",
+        "policyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "OpenTrust",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "*"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      },
+      "responseElements": {},
+      "requestID": "035f9ff6-b115-5f2d-b5fc-0d7b68d5d791",
+      "eventID": "544e275c-782a-54b9-83ef-8f1422159740",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDAA20CF63195365551",
+        "arn": "arn:aws:iam::111122223333:user/dave",
+        "accountId": "111122223333",
+        "userName": "dave"
+      },
+      "eventTime": "2026-11-19T15:24:10Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateRole",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.16",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "roleName": "EC2ReportingRole",
+        "assumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ServiceTrust",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ec2.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      },
+      "responseElements": {
+        "role": {
+          "roleName": "EC2ReportingRole",
+          "arn": "arn:aws:iam::111122223333:role/EC2ReportingRole"
+        }
+      },
+      "requestID": "172fca09-e2f8-5714-b284-999bfd801775",
+      "eventID": "a71882b1-37a1-54be-82b0-a9b3fc771b4b",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

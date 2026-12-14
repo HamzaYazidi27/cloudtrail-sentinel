@@ -1,0 +1,28 @@
+{
+  "aws_enabled": false,
+  "connection": "TestClient + SQLite",
+  "input": "train",
+  "pass_1": {
+    "alerts_created": 6,
+    "analysis_http": 200,
+    "correlation_groups": 0,
+    "events_analysed": 4216,
+    "events_imported": 4216,
+    "events_skipped": 0
+  },
+  "pass_2": {
+    "alerts_created": 0,
+    "analysis_http": 200,
+    "correlation_groups": 0,
+    "events_analysed": 0,
+    "events_imported": 0,
+    "events_skipped": 4216
+  },
+  "provenance_counter_wrong": false,
+  "rows": 4216,
+  "summary": {
+    "aws_events": 0,
+    "total_alerts": 6,
+    "total_events": 4216
+  }
+}

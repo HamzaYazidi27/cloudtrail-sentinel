@@ -1,0 +1,38 @@
+name: Validation publique
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  sentinel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      AWS_ENABLED: "false"
+      AWS_EC2_METADATA_DISABLED: "true"
+      WORKSPACE: lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: make setup
+      - run: |
+          pip install ruff pip-audit
+          make lint audit
+          make test
+      - run: make train evaluate
+      - name: Recette hors AWS
+        run: |
+          .venv/bin/python -m playwright install --with-deps chromium
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          export PGHOST="$RUNNER_TEMP/pg-sentinel"
+          mkdir -m 700 "$PGHOST"
+          initdb --auth-local=trust --auth-host=reject -D "$RUNNER_TEMP/db-sentinel"
+          pg_ctl -D "$RUNNER_TEMP/db-sentinel" -l "$RUNNER_TEMP/pg.log" -o "-k $PGHOST -h ''" start
+          trap 'pg_ctl -D "$RUNNER_TEMP/db-sentinel" stop' EXIT
+          make e2e

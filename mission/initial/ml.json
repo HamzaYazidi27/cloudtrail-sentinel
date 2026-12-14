@@ -1,0 +1,30 @@
+{
+  "IsolationForest": {
+    "distinct_scores_1e-8": 186,
+    "first_inference_utc": "2026-02-10T22:00:00+00:00",
+    "inference_rows": 356,
+    "input_events": 26550,
+    "sha256_scores_1e-8": "79501069e046dc0d0e79964af3ad242c1100ab1371ba4596184655102391c7c5",
+    "source": "CSV",
+    "train_rows": 830,
+    "unit": "non-empty UTC hour, whole export"
+  },
+  "RandomForestClassifier": {
+    "distinct_scores_1e-8": 49,
+    "inference": "TrainOn/base_a, identifiants uniques, période antérieure, une seule classe",
+    "inference_rows": 16486,
+    "sha256_scores_1e-8": "e91cdcb65e48063ade23dc460596658420966b5c6bc999d8bd2538632715d4c2",
+    "train": "TrainOn/train_labeled_a",
+    "train_positives": 541,
+    "train_rows": 4216,
+    "unit": "event"
+  },
+  "app_integrated": false,
+  "model_quality": null,
+  "numpy": "2.2.1",
+  "python": "3.11.15",
+  "scope": "engineering smoke only",
+  "seed": 1301,
+  "sklearn": "1.6.1",
+  "teston_used": false
+}

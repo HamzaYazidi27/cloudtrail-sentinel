@@ -1,0 +1,180 @@
+{
+  "synthetic": true,
+  "scenarioId": "10-legit-lookalike",
+  "scenarioName": "Activité légitime similaire à une activité suspecte",
+  "description": "Provisionnement réel d'un stagiaire avec une politique inline restrictive et une clé créée par l'utilisateur pour lui-même, en heures ouvrées : témoin de contrôle des faux positifs.",
+  "expected": [
+    {
+      "rule_id": "IAM-008",
+      "severity": "none",
+      "note": "La politique inline est restrictive : aucune alerte."
+    },
+    {
+      "rule_id": "IAM-003",
+      "severity": "none",
+      "note": "Clé créée pour soi-même depuis une IP connue : aucune alerte."
+    },
+    {
+      "rule_id": "IAM-005",
+      "severity": "low",
+      "note": "Simple audit de modification, au plus."
+    }
+  ],
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA813CE087541D5884",
+        "arn": "arn:aws:iam::111122223333:user/heidi",
+        "accountId": "111122223333",
+        "userName": "heidi"
+      },
+      "eventTime": "2026-11-20T09:55:10Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "ListUsers",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.26",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {},
+      "responseElements": {},
+      "requestID": "cf0883fa-e5be-597e-8c74-9878f15aa75b",
+      "eventID": "7eb92a16-887a-52c0-8c5f-04511ecd4e56",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA813CE087541D5884",
+        "arn": "arn:aws:iam::111122223333:user/heidi",
+        "accountId": "111122223333",
+        "userName": "heidi"
+      },
+      "eventTime": "2026-11-20T10:00:22Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateUser",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.26",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-intern"
+      },
+      "responseElements": {
+        "user": {
+          "userName": "svc-intern",
+          "arn": "arn:aws:iam::111122223333:user/svc-intern"
+        }
+      },
+      "requestID": "87677a36-a0c4-5906-8960-65c536c9f114",
+      "eventID": "01526872-c909-56b3-bbbf-821d842b9938",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA813CE087541D5884",
+        "arn": "arn:aws:iam::111122223333:user/heidi",
+        "accountId": "111122223333",
+        "userName": "heidi"
+      },
+      "eventTime": "2026-11-20T10:02:14Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "PutUserPolicy",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.26",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "svc-intern",
+        "policyName": "InternReadOnly",
+        "policyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ReadOnlyReports",
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject",
+                "s3:ListBucket"
+              ],
+              "Resource": [
+                "arn:aws:s3:::reports/*"
+              ]
+            }
+          ]
+        }
+      },
+      "responseElements": {},
+      "requestID": "65d5d2d7-0fb0-52b1-87a0-6c7610b0afba",
+      "eventID": "dc3879e0-6f2c-57e9-b87f-be3a52f7ac82",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA813CE087541D5884",
+        "arn": "arn:aws:iam::111122223333:user/heidi",
+        "accountId": "111122223333",
+        "userName": "heidi"
+      },
+      "eventTime": "2026-11-20T10:05:41Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.26",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {
+        "userName": "heidi"
+      },
+      "responseElements": {
+        "accessKey": {
+          "userName": "heidi",
+          "status": "Active",
+          "accessKeyId": "AKIA-SYNTHETIC-HEIDI-01",
+          "createDate": "2026-11-20T10:05:41Z"
+        }
+      },
+      "requestID": "3adf874f-009b-5be4-b9e7-eb3cbdbfd0f2",
+      "eventID": "38fe3bbf-9aa6-59e0-a1b1-e49038c95bc9",
+      "eventType": "AwsApiCall",
+      "readOnly": false,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "AIDA813CE087541D5884",
+        "arn": "arn:aws:iam::111122223333:user/heidi",
+        "accountId": "111122223333",
+        "userName": "heidi"
+      },
+      "eventTime": "2026-11-20T10:12:03Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "GetAccountSummary",
+      "awsRegion": "eu-west-1",
+      "sourceIPAddress": "203.0.113.26",
+      "userAgent": "aws-cli/2.22.35 Python/3.12.6 Linux/6.8.0 exec-env/CloudShell",
+      "requestParameters": {},
+      "responseElements": {},
+      "requestID": "423e9398-7482-59d2-bec4-cf0445492bb1",
+      "eventID": "f702715b-02a6-595b-9012-44a40f961203",
+      "eventType": "AwsApiCall",
+      "readOnly": true,
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  [
+    "suppression",
+    "Preuve absente ou modifiée tableau.png"
+  ],
+  [
+    "modification",
+    "Preuve absente ou modifiée modeles.png"
+  ],
+  [
+    "suite vide",
+    "backend incomplet"
+  ],
+  [
+    "métrique",
+    "precision"
+  ],
+  [
+    "collecte",
+    "Attribution AWS"
+  ],
+  [
+    "inférence",
+    "Prédictions manquantes ou incohérentes"
+  ]
+]

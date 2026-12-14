@@ -1,0 +1,419 @@
+# =============================================================================
+# CloudTrail Sentinel — Règles de détection IAM (version 1.0)
+# -----------------------------------------------------------------------------
+# Chaque règle est déclarative : identifiant, description, sévérité, score de
+# base, événements surveillés, paramètres, explication et remédiation.
+# Le moteur (services/detection/engine.py) interprète le champ `matcher`.
+# Les noms d'événements proviennent de la référence officielle AWS CloudTrail.
+# =============================================================================
+version: "1.0"
+updated: "2026-11-23"
+
+rules:
+  # ---------------------------------------------------------------- IAM-001
+  - id: IAM-001
+    name: "Escalade de privilèges"
+    description: >-
+      Détecte l'attribution d'une politique administrateur (AdministratorAccess,
+      PowerUserAccess, IAMFullAccess) ou d'un document de politique équivalent à
+      un utilisateur, un groupe ou un rôle IAM.
+    category: privilege_escalation
+    severity: high
+    base_score: 74
+    enabled: true
+    matcher: privilege_escalation
+    mitre_attack: "T1078.004 - Valid Accounts: Cloud Accounts ; T1098 - Account Manipulation"
+    parameters:
+      event_names:
+        - AttachUserPolicy
+        - AttachGroupPolicy
+        - AttachRolePolicy
+      admin_policy_names:
+        - AdministratorAccess
+        - PowerUserAccess
+        - IAMFullAccess
+        - AWSAdministratorAccess
+      admin_policy_arns:
+        - arn:aws:iam::aws:policy/AdministratorAccess
+        - arn:aws:iam::aws:policy/PowerUserAccess
+        - arn:aws:iam::aws:policy/IAMFullAccess
+        - arn:aws:iam::aws:policy/AWSAdministratorAccess
+    explanation: >-
+      L'événement attache ou crée une politique à privilèges étendus. Si
+      l'identité n'est pas explicitement autorisée à disposer de ces droits,
+      l'action constitue une escalade de privilèges pouvant mener à une prise
+      de contrôle du compte AWS.
+    remediation: >-
+      Vérifier l'identité émettrice, le ticket de changement et l'approbation.
+      Retirer la politique (DetachUserPolicy / DeletePolicy) si l'attribution
+      n'est pas justifiée, puis appliquer une politique de permissions boundary
+      et le principe du moindre privilège.
+
+  # ---------------------------------------------------------------- IAM-002
+  - id: IAM-002
+    name: "Permissions génériques (wildcard)"
+    description: >-
+      Détecte les politiques IAM accordant des actions ou des ressources très
+      larges (`Action: "*"`, `Resource: "*"`) hors du contexte d'un rôle de
+      service légitime.
+    category: excessive_permissions
+    severity: medium
+    base_score: 62
+    enabled: true
+    matcher: wildcard_permissions
+    mitre_attack: "T1078.004 - Valid Accounts: Cloud Accounts"
+    parameters:
+      event_names:
+        - CreatePolicy
+        - CreatePolicyVersion
+    explanation: >-
+      Un joker `*` dans Action ou Resource élargit considérablement la portée
+      d'une politique. Les rôles de service dont les actions restent cantonnées
+      à un préfixe de service unique sont considérés comme moins risqués.
+    remediation: >-
+      Restreindre les actions au service et aux opérations réellement
+      nécessaires, remplacer `Resource: "*"` par des ARN précis, et valider la
+      politique avec IAM Access Analyzer ou `iam-simulate-principal-policy`.
+
+  # ---------------------------------------------------------------- IAM-003
+  - id: IAM-003
+    name: "Création suspecte de clé d'accès"
+    description: >-
+      Signale la création d'une clé d'accès IAM accompagnée de circonstances
+      aggravantes : clé créée pour un autre utilisateur, émission par root,
+      adresse IP inconnue ou horaire inhabituel.
+    category: credential_exposure
+    severity: medium
+    base_score: 45
+    enabled: true
+    matcher: suspicious_access_key
+    mitre_attack: "T1098.001 - Account Manipulation: Additional Cloud Credentials"
+    parameters:
+      event_names:
+        - CreateAccessKey
+    explanation: >-
+      Une clé d'accès permet un accès programmatique permanent. Sa création
+      pour un tiers, depuis une IP inconnue ou en dehors des heures ouvrées
+      est un motif classique de persistance.
+    remediation: >-
+      Confirmer la demande, vérifier l'utilisateur cible et l'IP source, puis
+      supprimer la clé (DeleteAccessKey) si elle n'est pas justifiée. Privilégier
+      des rôles IAM ou des sessions temporaires.
+
+  # ---------------------------------------------------------------- IAM-004
+  - id: IAM-004
+    name: "Créations multiples de clés d'accès"
+    description: >-
+      Regroupe les créations de clés d'accès pour une même identité cible dans
+      une fenêtre temporelle configurable.
+    category: credential_exposure
+    severity: medium
+    base_score: 55
+    enabled: true
+    matcher: multiple_access_keys
+    mitre_attack: "T1098.001 - Account Manipulation: Additional Cloud Credentials"
+    parameters:
+      event_names:
+        - CreateAccessKey
+      window_minutes: 60
+      threshold: 2
+    explanation: >-
+      La multiplication des clés d'accès pour une même identité accroît la
+      surface d'exposition et complique la révocation.
+    remediation: >-
+      Auditer les clés actives (`list-access-keys`), supprimer les clés
+      inutilisées et appliquer une rotation automatique.
+
+  # ---------------------------------------------------------------- IAM-005
+  - id: IAM-005
+    name: "Modification de politique IAM"
+    description: >-
+      Détecte les créations, mises à jour, attachements et suppressions de
+      politiques IAM (versionnée ou intégrée).
+    category: policy_modification
+    severity: low
+    base_score: 35
+    enabled: true
+    matcher: policy_modification
+    mitre_attack: "T1098 - Account Manipulation"
+    parameters:
+      event_names:
+        - CreatePolicy
+        - CreatePolicyVersion
+        - DeletePolicy
+        - DeletePolicyVersion
+        - AttachUserPolicy
+        - AttachGroupPolicy
+        - AttachRolePolicy
+        - DetachUserPolicy
+        - DetachGroupPolicy
+        - DetachRolePolicy
+        - PutUserPolicy
+        - PutRolePolicy
+        - PutGroupPolicy
+    explanation: >-
+      Toute modification de politique peut élargir ou restreindre les
+      permissions. Le score augmente si le document contient des jokers ou si
+      l'auteur est root.
+    remediation: >-
+      Conserver un historique des versions, valider chaque changement via une
+      revue de code (IaC) et restreindre `iam:*` aux rôles d'administration.
+
+  # ---------------------------------------------------------------- IAM-006
+  - id: IAM-006
+    name: "Changement de version par défaut"
+    description: >-
+      Détecte l'activation d'une nouvelle version par défaut d'une politique
+      (SetDefaultPolicyVersion) et évalue si elle augmente les privilèges.
+    category: policy_modification
+    severity: medium
+    base_score: 58
+    enabled: true
+    matcher: default_policy_version
+    mitre_attack: "T1098 - Account Manipulation"
+    parameters:
+      event_names:
+        - SetDefaultPolicyVersion
+    explanation: >-
+      Activer une version par défaut rétrograde ou remplace silencieusement les
+      permissions effectives. L'analyse compare le document de la nouvelle
+      version à celui de la version précédente lorsque les journaux le
+      permettent ; sinon la détection est marquée comme incertaine.
+    remediation: >-
+      Comparer les versions de la politique, restaurer la version approuvée et
+      verrouiller les politiques critiques via SCP ou permissions boundary.
+
+  # ---------------------------------------------------------------- IAM-007
+  - id: IAM-007
+    name: "Relation de confiance de rôle suspecte"
+    description: >-
+      Détecte une politique de confiance (assume role policy) ouverte : principal
+      `*`, compte racine externe, fédération générique ou absence de conditions.
+    category: privilege_escalation
+    severity: high
+    base_score: 70
+    enabled: true
+    matcher: role_trust
+    mitre_attack: "T1078.004 - Valid Accounts: Cloud Accounts ; T1098 - Account Manipulation"
+    parameters:
+      event_names:
+        - UpdateAssumeRolePolicy
+        - CreateRole
+        - UpdateRole
+    explanation: >-
+      Une relation de confiance trop permissive autorise n'importe quel
+      principal AWS à endosser le rôle, y compris un compte externe attaquant.
+    remediation: >-
+      Restreindre le principal à des ARN précis, ajouter des conditions
+      (aws:PrincipalOrgID, aws:SourceAccount, MFA) et activer l'expiration des
+      sessions externes.
+
+  # ---------------------------------------------------------------- IAM-008
+  - id: IAM-008
+    name: "Modification de politique inline"
+    description: >-
+      Détecte la création ou la suppression de politiques intégrées
+      (Put/DeleteUserPolicy, Put/DeleteRolePolicy, Put/DeleteGroupPolicy),
+      notamment lorsqu'elles introduisent des permissions étendues.
+    category: policy_modification
+    severity: medium
+    base_score: 48
+    enabled: true
+    matcher: inline_policy
+    mitre_attack: "T1098 - Account Manipulation"
+    parameters:
+      event_names:
+        - PutUserPolicy
+        - PutRolePolicy
+        - PutGroupPolicy
+        - DeleteUserPolicy
+        - DeleteRolePolicy
+        - DeleteGroupPolicy
+    explanation: >-
+      Les politiques inline sont peu visibles et souvent utilisées pour
+      contourner les garde-fous appliqués aux politiques gérées.
+    remediation: >-
+      Migrer vers des politiques gérées versionnées, interdire les politiques
+      inline critiques via SCP et revoir le document ajouté.
+
+  # ---------------------------------------------------------------- IAM-009
+  - id: IAM-009
+    name: "Altération de la journalisation CloudTrail"
+    description: >-
+      Identifie les actions réduisant la visibilité : StopLogging, DeleteTrail,
+      UpdateTrail, PutEventSelectors.
+    category: logging_tampering
+    severity: critical
+    base_score: 88
+    enabled: true
+    matcher: logging_tampering
+    mitre_attack: "T1562.008 - Impair Defenses: Disable Cloud Logs"
+    parameters:
+      event_names:
+        - StopLogging
+        - DeleteTrail
+        - UpdateTrail
+        - PutEventSelectors
+      critical_events:
+        - StopLogging
+        - DeleteTrail
+    explanation: >-
+      Interrompre ou supprimer un Trail permet de dissimuler des actions
+      ultérieures. C'est une technique de contournement de défense très
+      fréquente lors d'une compromission de compte.
+    remediation: >-
+      Vérifier immédiatement l'identité à l'origine de l'action, réactiver la
+      journalisation (StartLogging), vérifier la configuration du Trail et
+      restreindre `cloudtrail:StopLogging` aux rôles d'administration.
+
+  # ---------------------------------------------------------------- IAM-010
+  - id: IAM-010
+    name: "Activité sensible du compte root"
+    description: >-
+      Signale toute opération sensible réalisée avec l'identité root AWS.
+    category: root_activity
+    severity: high
+    base_score: 72
+    enabled: true
+    matcher: root_activity
+    mitre_attack: "T1078.004 - Valid Accounts: Cloud Accounts"
+    parameters:
+      ignore_prefixes:
+        - Describe
+        - List
+        - Get
+    explanation: >-
+      Le compte root contourne IAM, les SCP et la plupart des garde-fous. Son
+      usage pour des opérations d'écriture est fortement déconseillé par AWS.
+    remediation: >-
+      Ne pas utiliser root au quotidien, activer MFA sur root, créer un rôle
+      d'administration avec confiance contrôlée, et vérifier l'activité root
+      (Contact Preferences, alternativa: alternative root access).
+
+  # ---------------------------------------------------------------- IAM-011
+  - id: IAM-011
+    name: "Authentification console suspecte"
+    description: >-
+      Détecte les séries d'échecs ConsoleLogin, les connexions root sans MFA et
+      les connexions depuis une adresse IP inconnue.
+    category: authentication
+    severity: high
+    base_score: 62
+    enabled: true
+    matcher: suspicious_console_auth
+    mitre_attack: "T1110.003 - Brute Force: Password Spraying ; T1078 - Valid Accounts"
+    parameters:
+      event_names:
+        - ConsoleLogin
+      failure_threshold: 3
+      window_minutes: 30
+    explanation: >-
+      Une rafale d'échecs de connexion suivie d'un succès évoque un
+      password spraying ou une credential stuffing. L'absence de MFA lors d'une
+      connexion réussie aggrave le risque.
+    remediation: >-
+      Activer MFA pour tous les utilisateurs, appliquer une politique de mots
+      de passe, bloquer les IP suspectes et révoquer les sessions actives.
+
+  # ---------------------------------------------------------------- IAM-012
+  - id: IAM-012
+    name: "Modification MFA"
+    description: >-
+      Identifie les changements sensibles liés à MFA : désactivation, suppression
+      de device virtuel, resynchronisation.
+    category: authentication
+    severity: high
+    base_score: 66
+    enabled: true
+    matcher: mfa_change
+    mitre_attack: "T1556 - Modify Authentication Process ; T1098 - Account Manipulation"
+    parameters:
+      event_names:
+        - DeactivateMFADevice
+        - DeleteVirtualMFADevice
+        - ResyncMFADevice
+        - CreateVirtualMFADevice
+        - EnableMFADevice
+    explanation: >-
+      Désactiver MFA est une étape classique pour pérenniser un accès obtenu
+      avec des identifiants volés.
+    remediation: >-
+      Réactiver MFA immédiatement, vérifier les devices enregistrés, révoquer
+      les sessions actives et alerter le propriétaire du compte.
+
+  # ---------------------------------------------------------------- IAM-013
+  - id: IAM-013
+    name: "Adresse IP source inhabituelle"
+    description: >-
+      Signale une action sensible provenant d'une adresse IP absente de la
+      liste de confiance et jamais observée pour cette identité dans l'historique
+      importé (aucune géolocalisation n'est utilisée).
+    category: network_anomaly
+    severity: low
+    base_score: 40
+    enabled: true
+    matcher: unusual_source_ip
+    mitre_attack: "T1078 - Valid Accounts ; T1190 - Exploit Public-Facing Application"
+    parameters:
+      event_names:
+        - ConsoleLogin
+        - CreateAccessKey
+        - DeleteAccessKey
+        - AttachUserPolicy
+        - PutUserPolicy
+        - CreatePolicy
+        - UpdateAssumeRolePolicy
+        - StopLogging
+        - DeleteTrail
+      known_ips: []
+    explanation: >-
+      L'adresse IP ne figure ni dans la liste de confiance ni dans
+      l'historique connu de l'identité. L'absence de géolocalisation est
+      assumée : seule la nouveauté locale est évaluée.
+    remediation: >-
+      Vérifier la localisation et le terminal à l'origine de l'action, puis
+      restreindre l'accès par IP ou réseau privé virtuel si nécessaire.
+
+  # ---------------------------------------------------------------- IAM-014
+  - id: IAM-014
+    name: "Séquence IAM suspecte"
+    description: >-
+      Corrèle plusieurs événements successifs (création d'utilisateur, clé
+      d'accès, politique privilégiée, relation de confiance) pour une même
+      identité dans une fenêtre temporelle configurable.
+    category: suspicious_sequence
+    severity: high
+    base_score: 70
+    enabled: true
+    matcher: sequence
+    mitre_attack: "T1078.004 - Valid Accounts: Cloud Accounts ; T1098 - Account Manipulation"
+    parameters:
+      sequences_file: sequences.yaml
+    explanation: >-
+      Chaque événement isolé peut sembler anodin ; leur enchaînement rapide
+      révèle généralement une tentative de persistance ou d'escalade.
+    remediation: >-
+      Geler les identités concernées, révoquer les clés et sessions créées,
+      réviser les politiques ajoutées et rechercher les actions suivantes.
+
+  # ---------------------------------------------------------------- IAM-015
+  - id: IAM-015
+    name: "Journalisation altérée puis changement IAM"
+    description: >-
+      Détecte une réduction de la journalisation CloudTrail suivie d'actions
+      IAM sensibles dans la même fenêtre temporelle.
+    category: defense_evasion
+    severity: critical
+    base_score: 92
+    enabled: true
+    matcher: sequence
+    mitre_attack: "T1562.008 - Impair Defenses: Disable Cloud Logs ; T1098 - Account Manipulation"
+    parameters:
+      sequences_file: sequences.yaml
+    explanation: >-
+      Cette séquence est un motif de compromission avéré : l'attaquant réduit
+      la visibilité avant de modifier les permissions.
+    remediation: >-
+      Traiter comme incident : réactiver la journalisation, isoler les
+      identités, révoquer les identifiants et rechercher les actions réalisées
+      pendant la période de blindage.

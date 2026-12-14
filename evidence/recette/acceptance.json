@@ -1,0 +1,98 @@
+{
+  "database": "PostgreSQL",
+  "utc": "2026-12-14T23:10:10.574300+00:00",
+  "mocked_api": false,
+  "aws_enabled": false,
+  "browser": "159.0.8154.59",
+  "first_import_and_analysis_s": 2.332,
+  "parity": {
+    "rows": 4216,
+    "max_error": 0,
+    "tolerance": 1e-10,
+    "ui_checked": true,
+    "example": {
+      "job_id": 1,
+      "version": "356f0e0cef1311517cb01b87a06f7291c2b52519843d5aa77036f1d22e0418bd",
+      "window": "114841a65a3c2a8d21efdbb30a807527ed6399aac1601271310f41de01c2a4fc",
+      "sha256": "e02be01a057c6cfb4ec902487214f7148722b0a886d7e4e8c8cc72d5ea2f767c",
+      "utc": "2026-04-28T06:00:00Z",
+      "rf": 0.9765994073731039,
+      "anomaly": 0.7187742552374619,
+      "action": "GetObject",
+      "rule_score": 0
+    }
+  },
+  "second_import": {
+    "job_id": 2,
+    "status": "completed",
+    "events_read": 4216,
+    "events_imported": 0,
+    "events_skipped": 4216,
+    "alerts_created": 0,
+    "error_message": null,
+    "scenario_id": null,
+    "is_synthetic": false
+  },
+  "initial_alerts": 6,
+  "browser_filtered_export": 1,
+  "restart_and_verdict": true,
+  "investigation": {
+    "job": 1,
+    "id_prefix": "e374de02",
+    "action": "CreatePolicy",
+    "window": "b132cfa707049e44b78f1506ba1b68cb76b5711bb2b20f5c36537eadca414024",
+    "model": "356f0e0cef1311517cb01b87a06f7291c2b52519843d5aa77036f1d22e0418bd",
+    "rf": 0.04692326316522647,
+    "if": 0.6432444769394329,
+    "rule": "IAM-002",
+    "ref": "ALT-D0B4DC88",
+    "status": "investigating"
+  },
+  "aws_events": 0,
+  "mobile_overflow_px": 0,
+  "roles": [
+    "admin",
+    "analyst",
+    "reader"
+  ],
+  "concurrent_imports": [
+    100,
+    0
+  ],
+  "performance": [
+    {
+      "input": 500,
+      "new": 500,
+      "analyzed": 1179,
+      "seconds": 0.305,
+      "input_per_second": 1639.2,
+      "api_rss_end_mib": 269.6
+    },
+    {
+      "input": 2000,
+      "new": 1999,
+      "analyzed": 3295,
+      "seconds": 1.0077,
+      "input_per_second": 1984.7,
+      "api_rss_end_mib": 282.4
+    },
+    {
+      "input": 13895,
+      "new": 13887,
+      "analyzed": 19033,
+      "seconds": 6.4112,
+      "input_per_second": 2167.3,
+      "api_rss_end_mib": 271.1
+    }
+  ],
+  "latency_ms": {
+    "n": 30,
+    "p50": 19.47,
+    "p95": 20.63
+  },
+  "database_bytes": 103218199,
+  "restored_events": 20702,
+  "postgres_lease_recovered": true,
+  "retention_checked": true,
+  "status": "PASS"
+}

@@ -1,0 +1,215 @@
+{
+  "synthetic": true,
+  "scenarios": [
+    {
+      "scenarioId": "01-normal-activity",
+      "scenarioName": "Activité normale",
+      "description": "Une administratrice effectue des lectures et des opérations IAM légitimes (création d'un compte de service avec ReadOnlyAccess, clé créée pour elle-même depuis le réseau bureautique en heures ouvrées).",
+      "events": 7,
+      "expected": [
+        {
+          "rule_id": "IAM-005",
+          "severity": "low",
+          "note": "AttachUserPolicy non administrateur : audit de faible priorité."
+        },
+        {
+          "rule_id": "IAM-003",
+          "severity": "none",
+          "note": "Clé créée par l'utilisateur pour lui-même : aucune alerte."
+        }
+      ]
+    },
+    {
+      "scenarioId": "02-admin-privilege",
+      "scenarioName": "Attribution de privilèges administrateur",
+      "description": "Un utilisateur IAM attache la politique gérée AdministratorAccess à un compte de service, sans justification.",
+      "events": 3,
+      "expected": [
+        {
+          "rule_id": "IAM-001",
+          "severity": "critical",
+          "note": "Politique administrateur attachée à une autre identité."
+        }
+      ]
+    },
+    {
+      "scenarioId": "03-wildcard-policy",
+      "scenarioName": "Politique IAM trop permissive",
+      "description": "Création d'une politique avec Action:* et Resource:*, puis activation d'une version par défaut plus permissive.",
+      "events": 3,
+      "expected": [
+        {
+          "rule_id": "IAM-002",
+          "severity": "high",
+          "note": "Joker sur Action et Resource."
+        },
+        {
+          "rule_id": "IAM-006",
+          "severity": "high",
+          "note": "Version v2 plus permissive activée."
+        }
+      ]
+    },
+    {
+      "scenarioId": "04-access-key",
+      "scenarioName": "Création suspecte de clé d'accès",
+      "description": "Un compte compromis crée deux clés pour l'utilisateur alice depuis une IP inconnue à 03:14, après une activité normale la veille.",
+      "events": 4,
+      "expected": [
+        {
+          "rule_id": "IAM-003",
+          "severity": "high",
+          "note": "Clé créée pour un autre utilisateur, IP inconnue, hors heures ouvrées."
+        },
+        {
+          "rule_id": "IAM-004",
+          "severity": "medium",
+          "note": "Deux clés en 20 minutes pour la même cible."
+        },
+        {
+          "rule_id": "IAM-013",
+          "severity": "medium",
+          "note": "IP jamais observée pour mallory."
+        }
+      ]
+    },
+    {
+      "scenarioId": "05-role-trust",
+      "scenarioName": "Relation de confiance de rôle suspecte",
+      "description": "La politique de confiance d'un rôle est remplacée par un Principal AWS:* ; un rôle de service EC2 légitime est créé juste après (témoin négatif).",
+      "events": 3,
+      "expected": [
+        {
+          "rule_id": "IAM-007",
+          "severity": "critical",
+          "note": "Principal ouvert et absence de condition."
+        },
+        {
+          "rule_id": "IAM-007",
+          "severity": "none",
+          "note": "Le rôle de service EC2 ne doit pas déclencher d'alerte."
+        }
+      ]
+    },
+    {
+      "scenarioId": "06-logging-tampering",
+      "scenarioName": "Tentative de réduction de la journalisation",
+      "description": "Un rôle d'administration arrête un Trail, modifie sa configuration, désactive le MFA d'un utilisateur puis crée une clé d'accès.",
+      "events": 5,
+      "expected": [
+        {
+          "rule_id": "IAM-009",
+          "severity": "critical",
+          "note": "StopLogging puis UpdateTrail."
+        },
+        {
+          "rule_id": "IAM-015",
+          "severity": "critical",
+          "note": "Journalisation altérée puis changement IAM."
+        },
+        {
+          "rule_id": "IAM-012",
+          "severity": "high",
+          "note": "MFA désactivé pour alice."
+        }
+      ]
+    },
+    {
+      "scenarioId": "07-sequence",
+      "scenarioName": "Corrélation de plusieurs actions",
+      "description": "Création d'une clé puis attachement de privilèges administrateur en 12 minutes, puis politique inline très large : séquence caractéristique d'une escalade.",
+      "events": 4,
+      "expected": [
+        {
+          "rule_id": "IAM-003",
+          "severity": "medium",
+          "note": "Clé créée pour un autre utilisateur."
+        },
+        {
+          "rule_id": "IAM-001",
+          "severity": "critical",
+          "note": "AdministratorAccess attaché à svc-bot."
+        },
+        {
+          "rule_id": "IAM-014",
+          "severity": "critical",
+          "note": "Séquence clé → politique privilégiée (SEQ-001)."
+        },
+        {
+          "rule_id": "IAM-008",
+          "severity": "high",
+          "note": "Politique inline avec jokers."
+        }
+      ]
+    },
+    {
+      "scenarioId": "08-root-activity",
+      "scenarioName": "Activité root inhabituelle",
+      "description": "Connexion console root sans MFA depuis une IP inconnue, puis création d'une clé d'accès pour un utilisateur.",
+      "events": 2,
+      "expected": [
+        {
+          "rule_id": "IAM-011",
+          "severity": "critical",
+          "note": "Connexion console root sans MFA."
+        },
+        {
+          "rule_id": "IAM-010",
+          "severity": "critical",
+          "note": "Action sensible réalisée par root."
+        },
+        {
+          "rule_id": "IAM-003",
+          "severity": "high",
+          "note": "Clé créée par root pour alice."
+        }
+      ]
+    },
+    {
+      "scenarioId": "09-console-failures",
+      "scenarioName": "Multiples échecs de connexion",
+      "description": "Cinq échecs ConsoleLogin en trois minutes suivis d'une connexion réussie sans MFA : motif de password spraying suivi d'un accès.",
+      "events": 6,
+      "expected": [
+        {
+          "rule_id": "IAM-011",
+          "severity": "high",
+          "note": "Série d'échecs d'authentification."
+        },
+        {
+          "rule_id": "IAM-011",
+          "severity": "high",
+          "note": "Connexion réussie sans MFA."
+        },
+        {
+          "rule_id": "IAM-013",
+          "severity": "medium",
+          "note": "IP de la connexion finale jamais observée."
+        }
+      ]
+    },
+    {
+      "scenarioId": "10-legit-lookalike",
+      "scenarioName": "Activité légitime similaire à une activité suspecte",
+      "description": "Provisionnement réel d'un stagiaire avec une politique inline restrictive et une clé créée par l'utilisateur pour lui-même, en heures ouvrées : témoin de contrôle des faux positifs.",
+      "events": 5,
+      "expected": [
+        {
+          "rule_id": "IAM-008",
+          "severity": "none",
+          "note": "La politique inline est restrictive : aucune alerte."
+        },
+        {
+          "rule_id": "IAM-003",
+          "severity": "none",
+          "note": "Clé créée pour soi-même depuis une IP connue : aucune alerte."
+        },
+        {
+          "rule_id": "IAM-005",
+          "severity": "low",
+          "note": "Simple audit de modification, au plus."
+        }
+      ]
+    }
+  ]
+}
