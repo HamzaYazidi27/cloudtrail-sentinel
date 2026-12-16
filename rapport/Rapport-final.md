@@ -111,8 +111,9 @@ This report presents the design, development, and evaluation of **CloudTrail Sen
   - 4.1 Protocole d'évaluation et baseline ................................................. 11
   - 4.2 Résultats sur le jeu de test séparé ................................................. 12
   - 4.3 Analyse des erreurs et limites de généralisation ............................ 12
-  - 4.4 Limitations du projet et perspectives ............................................. 13
-  - 4.5 Conclusion .................................................................................... 13
+  - 4.4 Scénario de vérification en direct (base vide → prédiction) ............. 13
+  - 4.5 Limitations du projet et perspectives ............................................. 13
+  - 4.6 Conclusion .................................................................................... 14
 - **Conclusion générale** ............................................................................ 14
 - **Répartition des contributions du binôme** ............................................ 14
 - **Référence** ............................................................................................ 15
@@ -134,7 +135,7 @@ Le présent rapport dresse le contexte et la problématique, décrit la solution
 
 ### 1.1 Contexte : la sécurité des environnements cloud
 
-Dans les environnements AWS, la sécurité repose sur le modèle de confiance partagée du fournisseur et sur la responsabilité de l'entreprise pour ses identités, ses permissions et ses données. Les comptes AWS gèrent des dizaines de milliers d'appels d'API par jour : création de politiques IAM, attribution de clés d'accès, ouverture de relations de confiance de rôles, modifications de trails CloudTrail, opérations de stockage S3, etc. Un attaquante ayant obtenu un accès initial cherche classiquement à **élargir ses privilèges** (escalade IAM), **créer des backdoors** (clés d'accès, rôles de confiance), **désactiver la surveillance** (StopLogging, DeleteTrail) puis **pérenniser son accès**. Ces motifs correspondent aux tactiques *Initial Access*, *Privilege Escalation*, *Persistence* et *Defense Evasion* du cadre MITRE ATT&CK.
+Dans les environnements AWS, la sécurité repose sur le modèle de confiance partagée du fournisseur et sur la responsabilité de l'entreprise pour ses identités, ses permissions et ses données. Les comptes AWS gèrent des dizaines de milliers d'appels d'API par jour : création de politiques IAM, attribution de clés d'accès, ouverture de relations de confiance de rôles, modifications de trails CloudTrail, opérations de stockage S3, etc. Un attaquant ayant obtenu un accès initial cherche classiquement à **élargir ses privilèges** (escalade IAM), **créer des backdoors** (clés d'accès, rôles de confiance), **désactiver la surveillance** (StopLogging, DeleteTrail) puis **pérenniser son accès**. Ces motifs correspondent aux tactiques *Initial Access*, *Privilege Escalation*, *Persistence* et *Defense Evasion* du cadre MITRE ATT&CK.
 
 Les outils de détection existants (IDS cloud, SIEM commerciaux) souffrent de trois défauts récurrents : (i) des règles génériques génèrent un volume de faux positifs qui sature les équipes SOC ; (ii) l'usage de modèles d'apprentissage automatique s'accompagne rarement d'une évaluation honnête — le jeu de test étant souvent contaminé par l'entraînement ; (iii) l'analyse des journaux hors de l'infrastructure de l'entreprise impose un transfert de données sensible.
 
@@ -200,7 +201,7 @@ Les données proviennent exclusivement de **jeux publics** et de **scénarios fi
 | [ArielCyber — `TestOn/labeled_cloudtrail_a.zip`](https://github.com/ArielCyber/cloud_log_sampling) | 17 fév.–4 avr. | 24 087 | 2 585 | Évaluation finale séparée par scénarios |
 | [ryan91021 — `dataset.csv`](https://github.com/ryan91021/cloudtrail-anomaly-detection) | 7 janv.–25 fév. | 26 550 | aucun (non étiqueté) | Étude indépendante par heure UTC |
 
-**Licence et conditions d'utilisation :** le corpus ArielCyber est publiquement accessible et décrit comme provenant d'une infrastructure AWS contrôlée avec scénarios ; sa révision ne comporte pas de fichier de licence explicite à la racine — son usage est donc limité à la recherche académique, avec citation des auteurs, et vérification des droits exigée avant redistribution. Le CSV de ryan91021 est déclaré anonymisé par son auteur ; sa provenance ne peut pas être certifiée indépendamment. Le code de l'application est sous licence **MIT**.
+**Licence et conditions d'utilisation :** le corpus ArielCyber est publiquement accessible et décrit comme provenant d'une infrastructure AWS contrôlée avec scénarios ; sa révision ne comporte pas de fichier de licence explicite à la racine — son usage est donc limité à la recherche académique, avec citation des auteurs, et vérification des droits exigée avant redistribution. Le CSV de ryan91021 est déclaré anonymisé par son auteur ; sa provenance ne peut pas être certifiée indépendamment. Le code de l'application est sous licence **MIT**. Les figures de ce rapport sont **régénérables** depuis les rapports JSON de la recette : `python qa/figures.py evidence/recette` puis `python rapport/build_rapport.py` (reconstruit le DOCX à partir de `Rapport-final.md`).
 
 **Schéma des données :** les archives JSON contiennent des événements au format natif CloudTrail — champs clés : `eventID`, `eventTime`, `eventName`, `eventSource`, `awsRegion`, `userIdentity` (type, ARN, compte, contexte de session MFA), `requestParameters`, `responseElements`, `errorCode`, `readOnly`, `managementEvent`, `eventCategory` (*Management* / *Data*). Les archives étiquetées comportent en outre `should_sample` (positif/négatif) et `attack_name` (scénario). Le CSV comporte 9 colonnes dérivées : `awsregion`, `errorcode`, `eventname`, `eventsource`, `eventtime`, `managementevent`, `readonly`, `sourceipaddress`, `useragent` — sans identité, sans identifiant unique vérifiable et sans étiquette.
 
@@ -365,6 +366,8 @@ Les métriques publiées : matrice de confusion (VP/FP/FN/VN), précision, rappe
 
 Lecture : sur l'ensemble des services, **aucune approche n'est exploitable en automatique** — la meilleure précision (16 % pour la RF) impose encore 42 revues inutiles pour 8 fenêtres pertinentes. La combinaison couvre tous les positifs (rappel 100 %) mais impose 75 revues inutiles pour 12 fenêtres pertinentes. Sur le périmètre **Management**, le périmètre où les règles de conformité opèrent réellement, la **Random Forest domine nettement** (F1 0,632, précision 50 %) — résultat cohérent avec la couverture des événements IAM dans les labels. Une étude chronologique complémentaire (IF ajustée en février, mesurée le 4 avril) donne 88,9 % de précision et 66,7 % de rappel sur 192 fenêtres, signalant une forte dépendance à la période.
 
+**Volume d'alertes et délai.** Le calendrier comporte des lacunes : sur les trois journées présentes dans le corpus, la combinaison signale 8, 55 et 24 fenêtres, soit **29 fenêtres signalées par journée présente** — un chiffre à ne pas confondre avec un volume journalier prévisible en entreprise. Le **délai médian de clôture théorique** d'une fenêtre est de **565,5 secondes** (fermeture de fenêtre − premier événement) ; il exclut le transport AWS et reflète la granularité de l'analyse (quart d'heure). Un délai mesuré sur collecte réelle reste à obtenir lors de la recette AWS autorisée.
+
 ### 4.3 Analyse des erreurs et limites de généralisation
 
 **Tableau 5 — Analyse des erreurs par service (TestOn)**
@@ -383,7 +386,21 @@ Lecture : sur l'ensemble des services, **aucune approche n'est exploitable en au
 4. **Périmètre Management instable :** les résultats changent fortement selon la catégorie de journaux (la RF passe de F1 0,258 à 0,632) — la catégorie des événements est un facteur déterminant.
 5. **Fenêtres écartées :** 42 fenêtres pour identité ambiguë contiennent 36 événements positifs — l'attribution d'identité conditionne la mesure elle-même.
 
-### 4.4 Limitations du projet et perspectives
+### 4.4 Scénario de vérification en direct (base vide → prédiction retrouvée)
+
+Le mandat exige une vérification en direct partant d'une base vide et retrouvant une prédiction **grâce à son identifiant**. Ce scénario a été exécuté dans la recette (`evidence/recette/acceptance.json`) et se rejoue en sept étapes :
+
+1. **Base neuve** : `SENTINEL_HOME` vierge, migrations (`make admin`), compte administrateur créé.
+2. **Import** : lot public `train` (4 216 événements) via « Analyser le lot public » — 4 216 ajouts, 0 écartés, en 2,3 s.
+3. **Analyse** : HTTP 200, **6 alertes** créées, 4 216 paires de scores persistées.
+4. **Rejeu** : second passage → 0 événement ajouté, 0 nouvelle alerte (idempotence).
+5. **Retrouver la prédiction par son identifiant** : événement `e374de02…` (action `CreatePolicy`), fenêtre `b132cfa7…`, modèle `356f0e0c…` — consultable dans la vue **Modèles** : RF 0,0469 (hors périmètre S3 → abstention explicite), IF 0,6432 (sous le seuil 0,6532), règle IAM-002 → alerte `ALT-D0B4DC88`.
+6. **Investigation** : note d'analyste sans donnée sensible → statut « en investigation ».
+7. **Persistance** : déconnexion, redémarrage du serveur, reconnexion → prédiction, alerte et note retrouvées à l'identique.
+
+Les 4 216 paires de scores ont en outre été **confrontées au calcul hors ligne** (écart maximal 0, tolérance 10⁻¹⁶) et la vue Modèles présente le détail des variables de chaque fenêtre.
+
+### 4.5 Limitations du projet et perspectives
 
 - **Modèles en observation uniquement :** aucune décision automatique n'est fondée sur les scores ML ; les alertes opérationnelles restent issues des règles. Les scores ne sont pas des probabilités de compromission.
 - **Pas de validation métier :** la précision en entreprise reste inconnue ; le corpus est contrôlé (charges automatisées, scénarios de laboratoire) et ne constitue pas une vérité terrain d'exploitation.
@@ -391,9 +408,9 @@ Lecture : sur l'ensemble des services, **aucune approche n'est exploitable en au
 - **Dérive temporelle :** les écarts entre février et avril montrent une forte dépendance aux périodes ; une surveillance de dérive et un réentraînement périodique sont à prévoir.
 - **Perspectives :** étendre les étiquettes aux services IAM/STS pour la RF, ajouter une calibration des scores, mesurer le délai de détection réel, intégrer la vérification d'intégrité des journaux CloudTrail, et mener la recette AWS en lecture seule sur périmètre autorisé.
 
-### 4.5 Conclusion
+### 4.6 Conclusion
 
-L'évaluation, conduite selon un protocole figé sur un jeu de test séparé, met en évidence un compromis réel entre couverture et faux positifs, et documente sans complaisance les échecs (IAM/STS pour la RF). Elle légitime la décision de maintenir les modèles en observation et les règles comme source d'alertes. Le chapitre final conclue le rapport.
+Le protocole figé et le jeu de test séparé permettent une lecture honnête des résultats : couverture vs faux positifs, échec documenté sur IAM/STS, et une décision d'exploitation claire (règles pour les alertes, modèles en observation). Le chapitre final conclut le rapport.
 
 ---
 
