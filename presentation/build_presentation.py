@@ -135,8 +135,9 @@ def main():
     tb2 = s.shapes.add_textbox(Inches(0.7), Inches(4.1), Inches(12), Inches(2.4))
     tf2 = tb2.text_frame; tf2.word_wrap = True
     for txt, sz, bold in [
+        ("École Marocaine des Sciences de l'Ingénieur (EMSI)", 16, True),
         ("Projet de contrôle continu — Intelligence Artificielle pour la Cybersécurité", 18, True),
-        ("Binôme : [Membre A] · [Membre B] — Encadrant : [Nom Prénom]", 16, False),
+        ("Binôme : Hamza Yazidi · Ayoub Ouijili — Encadrant : [Nom Prénom]", 16, False),
         ("Soutenance : semaine du 21 décembre 2026 · Année 2026/2027", 16, False),
         ("Dépôt : github.com/HamzaYazidi27/cloudtrail-sentinel", 16, False),
     ]:

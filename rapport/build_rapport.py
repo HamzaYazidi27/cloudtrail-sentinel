@@ -22,6 +22,7 @@ OUT = ROOT / "Rapport-final.docx"
 BLUE = RGBColor(0x1A, 0x73, 0xE8)
 DARK = RGBColor(0x20, 0x21, 0x24)
 GREY = RGBColor(0x5F, 0x63, 0x68)
+GREEN = RGBColor(0x13, 0x73, 0x33)
 
 
 def set_cell_shading(cell, hex_color: str) -> None:
@@ -37,6 +38,9 @@ def add_page_number_footer(section) -> None:
     footer = section.footer
     p = footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = p.add_run("EMSI · CloudTrail Sentinel — Rapport de projet · ")
+    run.font.size = Pt(9)
+    run.font.color.rgb = GREY
     run = p.add_run()
     fld_begin = OxmlElement("w:fldChar")
     fld_begin.set(qn("w:fldCharType"), "begin")
@@ -148,8 +152,22 @@ def build() -> None:
     lines = SRC.read_text(encoding="utf-8").splitlines()
 
     # --- Page de garde ---
+    logo = ROOT / "figures" / "logo-emsi.png"
+    if logo.exists():
+        p_logo = doc.add_paragraph()
+        p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_logo.add_run().add_picture(str(logo), width=Cm(9.5))
+    inst = doc.add_paragraph()
+    inst.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = inst.add_run("ÉCOLE MAROCAINE DES SCIENCES DE L'INGÉNIEUR (EMSI)")
+    r.bold = True
+    r.font.size = Pt(13)
+    r.font.color.rgb = GREEN
+    r.font.name = "Calibri"
+
     title = doc.add_paragraph()
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_before = Pt(18)
     run = title.add_run("RAPPORT DE PROJET DE CONTRÔLE CONTINU")
     run.bold = True
     run.font.size = Pt(22)
@@ -164,8 +182,8 @@ def build() -> None:
     doc.add_paragraph()
     for label, value in [
         ("Sujet :", "CloudTrail Sentinel — Analyse locale des journaux AWS CloudTrail,\ndétection par règles IAM et évaluation de modèles d'apprentissage automatique"),
-        ("Réalisé par :", "[Membre A — Nom Prénom] · [Membre B — Nom Prénom]"),
-        ("Encadrant :", "[Nom Prénom]"),
+        ("Réalisé par :", "Hamza Yazidi · Ayoub Ouijili"),
+        ("Encadrant pédagogique :", "[Nom Prénom]"),
         ("Soutenu le :", "semaine du 21 décembre 2026"),
         ("Dépôt Git :", "https://github.com/HamzaYazidi27/cloudtrail-sentinel"),
         ("Année universitaire :", "2026 / 2027"),
@@ -187,13 +205,19 @@ def build() -> None:
     while i < n:
         line = lines[i]
 
-        # ignorer la page de garde du md
+        # ignorer la page de garde du md (construite ci-dessus)
         if skip_front:
-            if line.startswith("## Résumé"):
+            if line.startswith("## Dédicace"):
                 skip_front = False
             else:
                 i += 1
                 continue
+
+        # chaque section liminaire sur sa page (façon template)
+        if line.startswith("## ") and line[3:].strip() in ("Dédicace", "Remerciements", "Résumé", "Abstract",
+                                                           "Liste des abréviations", "Liste des figures",
+                                                           "Liste des tableaux", "Table des matières"):
+            doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
         # images ![..](..)
         m = re.match(r"!\[(.*?)\]\((.*?)\)", line.strip())

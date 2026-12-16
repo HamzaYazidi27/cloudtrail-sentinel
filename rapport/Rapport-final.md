@@ -1,20 +1,42 @@
 # RAPPORT DE PROJET DE CONTRÔLE CONTINU
 
-## Intelligence Artificielle pour la Cybersécurité — 2026/2027
+**ÉCOLE MAROCAINE DES SCIENCES DE L'INGÉNIEUR (EMSI)** — *Logo : rapport/figures/logo-emsi.png*
+
+**Intelligence Artificielle pour la Cybersécurité — Contrôle continu 2026/2027**
 
 **Sujet :** CloudTrail Sentinel — Analyse locale des journaux AWS CloudTrail, détection par règles IAM et évaluation de modèles d'apprentissage automatique
 
 **Réalisé par :**
-- **[Membre A — Nom Prénom]** — *Contribution :* [à compléter]
-- **[Membre B — Nom Prénom]** — *Contribution :* [à compléter]
+- **Hamza Yazidi**
+- **Ayoub Ouijili**
 
-**Encadrant :** [Nom Prénom]
+**Encadrant pédagogique :** [Nom Prénom]
 
 **Soutenu le :** semaine du 21 décembre 2026
 
 **Dépôt Git :** https://github.com/HamzaYazidi27/cloudtrail-sentinel
 
 **Année universitaire :** 2026 / 2027
+
+---
+
+## Dédicace
+
+Je dédie ce projet à mes parents, pour leur soutien indéfectible et leur confiance tout au long de mon parcours à l'EMSI. À mes frères et sœurs, pour leur encouragement dans les moments de doute. À mes coéquipiers et amis, pour les discussions, les nuits de travail partagées et la solidarité qui ont rendu ce projet possible. Enfin, à tous ceux qui, de près ou de loin, ont contribué à ma formation d'ingénieur.
+
+**Hamza Yazidi · Ayoub Ouijili**
+
+---
+
+## Remerciements
+
+Nous tenons à exprimer notre profonde gratitude à notre encadrant pédagogique, [Nom Prénom], pour sa disponibilité, ses conseils techniques précieux et sa patience tout au long de ce projet. Ses retours constructifs et sa rigueur scientifique ont été déterminants dans la qualité de ce travail.
+
+Nous remercions l'ensemble des professeurs et intervenants de l'EMSI pour leurs enseignements en intelligence artificielle, en cybersécurité et en génie logiciel, qui ont rendu ce projet possible.
+
+Nous remercions également les auteurs des corpus publics utilisés (Ariel Cyber Innovation Center et ryan91021) pour la mise à disposition de leurs jeux de données de recherche, ainsi que la communauté scikit-learn pour la qualité de ses outils.
+
+Enfin, nous remercions nos familles et nos proches pour leur soutien indéfectible, leur patience et leurs encouragements durant cette période intense de travail.
 
 ---
 
@@ -87,6 +109,8 @@ This report presents the design, development, and evaluation of **CloudTrail Sen
 
 ## Table des matières
 
+- **Dédicace** ............................................................................................ II
+- **Remerciements** ................................................................................... III
 - **Introduction générale** ........................................................................ 1
 - **Chapitre 1 — Contexte général du projet** ........................................ 1
   - 1.1 Contexte : la sécurité des environnements cloud ................................ 1
@@ -432,8 +456,8 @@ Sur le plan technique, l'application est entièrement testée (155 tests Python,
 
 | Membre | Contributions principales |
 |---|---|
-| **[Membre A — Nom Prénom]** | *À compléter :* — Étude préallable, partitionnement et documentation des données ; — Moteur de détection (règles YAML, séquences, corrélation) ; — Entraînement et export des modèles (IF, RF) et protocole d'évaluation ; — Rédaction du présent rapport. |
-| **[Membre B — Nom Prénom]** | *À compléter :* — Architecture backend (API FastAPI, ingestion, pseudonymisation, migrations) ; — Interface React (9 vues, investigation, exports) ; — Tests et recette (pytest, Vitest, Playwright, Docker) ; — Documentation d'installation et d'exploitation. |
+| **Hamza Yazidi** | — Étude préallable, partitionnement et documentation des données ; — Moteur de détection (règles YAML, séquences, corrélation) ; — Entraînement et export des modèles (IF, RF) et protocole d'évaluation ; — Rédaction du présent rapport. *(`*à ajuster selon la répartition réelle*`) |
+| **Ayoub Ouijili** | — Architecture backend (API FastAPI, ingestion, pseudonymisation, migrations) ; — Interface React (9 vues, investigation, exports) ; — Tests et recette (pytest, Vitest, Playwright, Docker) ; — Documentation d'installation et d'exploitation. *(`*à ajuster selon la répartition réelle*`) |
 
 > **Note :** compléter ce tableau avec la répartition réelle du travail avant la soutenance (chiffres de contribution optionnels : nombre de commits, de fichiers, de tests).
 

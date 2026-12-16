@@ -1,7 +1,7 @@
 # CloudTrail Sentinel — Supports de soutenance (18 slides)
 
 > Contenu slide par slide, prêt à coller dans PowerPoint/Google Slides. La version générée est `CloudTrail-Sentinel-Soutenance.pptx` (régénérable : `python3 presentation/build_presentation.py`).
-> **Avant la soutenance :** remplacer `[Membre A]`, `[Membre B]` et `[Nom Prénom]`.
+> **Avant la soutenance :** remplacer `[Nom Prénom]` (encadrant).
 
 ---
 
@@ -11,7 +11,7 @@
 *Analyse locale des journaux AWS CloudTrail — Détection par règles IAM et évaluation de modèles d'apprentissage automatique*
 
 Projet de contrôle continu — Intelligence Artificielle pour la Cybersécurité
-Binôme : [Membre A] · [Membre B] — Encadrant : [Nom Prénom]
+Binôme : Hamza Yazidi · Ayoub Ouijili — Encadrant : [Nom Prénom]
 Soutenance : semaine du 21 décembre 2026 · Année 2026/2027
 Dépôt : github.com/HamzaYazidi27/cloudtrail-sentinel
 
