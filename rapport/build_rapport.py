@@ -101,8 +101,8 @@ def configure_styles(doc: Document) -> None:
     normal = styles["Normal"]
     normal.font.name = "Calibri"
     normal.font.size = Pt(11)
-    normal.paragraph_format.space_after = Pt(6)
-    normal.paragraph_format.line_spacing = 1.15
+    normal.paragraph_format.space_after = Pt(5)
+    normal.paragraph_format.line_spacing = 1.1
     for name, size, color in [("Title", 20, DARK), ("Heading 1", 15, BLUE),
                               ("Heading 2", 13, BLUE), ("Heading 3", 12, DARK)]:
         st = styles[name]
@@ -161,9 +161,20 @@ def add_markdown_table(doc: Document, rows: list[list[str]]) -> None:
     doc.add_paragraph()
 
 
-def add_figure(doc: Document, rel_path: str, caption: str, width_cm: float = 15.0) -> None:
+def add_figure(doc: Document, rel_path: str, caption: str, width_cm: float = 13.0) -> None:
     candidates = [ROOT / rel_path, ROOT.parent / rel_path, ROOT / Path(rel_path).name]
     img = next((p for p in candidates if p.exists()), None)
+    name = Path(rel_path).name
+    if "uml" in name:
+        width_cm = 10.5
+    if "activite" in name:
+        width_cm = 8.5
+    elif "gantt" in name or "architecture" in name:
+        width_cm = 12.5
+    elif "courbes" in name:
+        width_cm = 13.0
+    elif name.endswith(".png") and ("tableau" in name or "modeles" in name):
+        width_cm = 12.0
     if img is None:
         p = doc.add_paragraph()
         p.add_run(f"[Image introuvable : {rel_path}]").italic = True

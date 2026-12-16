@@ -90,36 +90,29 @@ This report presents the design, development, and evaluation of **CloudTrail Sen
 |---|---|---|
 | Figure 1 : Logo EMSI | École Marocaine des Sciences de l'Ingénieur | 1 |
 | Figure 2 : Diagramme de Gantt | Planning du projet | 13 |
-| Figure 3 : Diagramme de cas d'utilisation | Acteurs et fonctionnalités du système | 17 |
+| Figure 3 : Diagramme de cas d'utilisation | Acteurs et fonctionnalités | 17 |
 | Figure 4 : Diagramme de classes | Entités du modèle de données | 19 |
 | Figure 5 : Diagramme de séquence | Flux d'import et d'analyse | 21 |
 | Figure 6 : Diagramme d'activité | Pipeline de détection | 22 |
 | Figure 7 : Architecture de l'application | Couches React / FastAPI / services / base | 25 |
-| Figure 8 : Interface — tableau de bord | Vue d'après le lot de recette | 29 |
-| Figure 9 : Interface — modèles et évaluations | Versions et métriques des modèles | 31 |
-| Figure 10 : Courbes précision–rappel | Cinq détecteurs sur le jeu de test | 33 |
-| Figure 11 : Comparaison des métriques | Tous services / Management | 34 |
-
----
+| Figure 8 : Courbes précision–rappel | Cinq détecteurs sur le jeu de test | 33 |
+| Annexe A | Captures : tableau de bord, modèles | 41 |
+| Annexe B | Comparaison des métriques | 42 |
 
 ## Liste des tableaux
 
 | Tableau | Description | Page |
 |---|---|---|
-| Tableau 1 : Objectifs du projet | Objectifs généraux et critères d'acceptation | 6 |
-| Tableau 2 : Contributions de l'équipe | Répartition du travail du binôme | 10 |
-| Tableau 3 : Besoins fonctionnels | Fonctionnalités attendues | 15 |
-| Tableau 4 : Besoins non fonctionnels | Contraintes qualité | 16 |
-| Tableau 5 : Technologies utilisées | Stack technique complète | 26 |
-| Tableau 6 : Sources de données | Corpus, périodes, partitions train/test | 27 |
-| Tableau 7 : Composants de la détection | Règles, baseline, IF, RF, combinaison | 32 |
-| Tableau 8 : Évaluation — tous les services | Matrices de confusion et métriques | 33 |
-| Tableau 9 : Évaluation — périmètre Management | Matrices de confusion et métriques | 34 |
-| Tableau 10 : Analyse des erreurs par service | VP/FP RF et règles par service | 35 |
-| Tableau 11 : Tests et validation | Niveaux de test et résultats | 36 |
-| Tableau 12 : Mesures de performance | Débit, latence, mémoire | 37 |
-
----
+| Tableau 1 : Contributions de l'équipe | Répartition du travail du binôme | 10 |
+| Tableau 2 : Besoins fonctionnels | Fonctionnalités attendues | 15 |
+| Tableau 3 : Besoins non fonctionnels | Contraintes qualité | 16 |
+| Tableau 4 : Sources de données | Corpus, périodes, partitions train/test | 27 |
+| Tableau 5 : Composants de la détection | Règles, baseline, IF, RF, combinaison | 32 |
+| Tableau 6 : Évaluation — tous les services | Matrices de confusion et métriques | 33 |
+| Tableau 7 : Évaluation — Management | Matrices de confusion et métriques | 34 |
+| Tableau 8 : Analyse des erreurs | VP/FP RF et règles par service | 35 |
+| Tableau 9 : Tests, validation, performance | Niveaux de test et résultats | 36 |
+| Annexe C : Performance | Débit, latence, mémoire | 43 |
 
 ## Table des matières
 
@@ -166,67 +159,49 @@ This report presents the design, development, and evaluation of **CloudTrail Sen
 
 ## Introduction générale
 
-L'adoption massive des infrastructures cloud a déplacé le périmètre de sécurité des organisations vers des systèmes multi-comptes, multi-régions et fortement dynamiques. AWS CloudTrail, journal de contrôle natif de la plateforme, produit une trace de chaque appel d'API, ce qui en fait une source privilégiée pour la détection d'intrusion. Cependant, l'exploitation de ces journaux se heurte à deux difficultés : le volume important d'événements quotidiens, majoritairement légitimes, et la rareté des signaux d'escalade de privilèges ou de persistance, souvent noyés dans le bruit. Les solutions commerciales existantes sont coûteuses, parfois opaques et envoient les journaux vers des services externes, ce qui pose des contraintes de confidentialité.
+L'adoption massive des infrastructures cloud a déplacé le périmètre de sécurité des organisations vers des systèmes multi-comptes et fortement dynamiques. AWS CloudTrail, journal de contrôle natif, trace chaque appel d'API et constitue une source privilégiée pour la détection d'intrusion. Cependant, le volume important d'événements légitimes et la rareté des signaux d'escalade de privilèges rendent leur exploitation difficile ; les solutions commerciales sont souvent coûteuses, opaques et envoient les journaux vers des services externes.
 
-Ce projet s'inscrit dans le module *Intelligence Artificielle pour la Cybersécurité* de l'EMSI et répond à un besoin réel : disposer d'un outil **local, reproductible et traçable** capable d'analyser des journaux CloudTrail, de détecter des mises en configuration et des séquences d'actions suspectes via des règles explicites, et de comparer honnêtement des approches d'apprentissage automatique — supervisée et non supervisée — à une baseline simple, sur un jeu de test rigoureusement séparé de l'entraînement.
+Ce projet, réalisé dans le cadre du module *Intelligence Artificielle pour la Cybersécurité* de l'EMSI, répond à un besoin réel : disposer d'un outil **local, reproductible et traçable** combinant des règles IAM explicites et des modèles d'apprentissage automatique, évalués rigoureusement sur un jeu de test séparé de l'entraînement.
 
-Le présent rapport est organisé comme suit : le premier chapitre présente le contexte général du projet et la problématique ; le deuxième décrit la conduite et la gestion du projet au sein du binôme ; le troisième expose l'analyse et la conception, besoins et modélisation UML ; le quatrième détaille l'architecture technique, les technologies et la mise en œuvre, y compris les résultats d'évaluation ; enfin, la conclusion générale résume les apports du projet et annonce les perspectives.
-
----
+Le rapport est organisé en quatre chapitres : contexte et problématique, conduite du projet, analyse et conception, architecture et mise en œuvre avec les résultats d'évaluation.
 
 ## Chapitre 1 : Contexte général du projet
 
 ### 1.1 Introduction
 
-Dans les environnements AWS, la sécurité repose sur le modèle de confiance partagée du fournisseur et sur la responsabilité de l'entreprise pour ses identités, ses permissions et ses données. Les comptes AWS gèrent des dizaines de milliers d'appels d'API par jour : création de politiques IAM, attribution de clés d'accès, ouverture de relations de confiance de rôles, modifications de trails CloudTrail, opérations de stockage S3, etc. Un attaquant ayant obtenu un accès initial cherche classiquement à **élargir ses privilèges** (escalade IAM), **créer des backdoors** (clés d'accès, rôles de confiance), **désactiver la surveillance** (StopLogging, DeleteTrail) puis **pérenniser son accès**. Ces motifs correspondent aux tactiques *Initial Access*, *Privilege Escalation*, *Persistence* et *Defense Evasion* du cadre MITRE ATT&CK.
-
-Les outils de détection existants (IDS cloud, SIEM commerciaux) souffrent de trois défauts récurrents : (i) des règles génériques génèrent un volume de faux positifs qui sature les équipes SOC ; (ii) l'usage de modèles d'apprentissage automatique s'accompagne rarement d'une évaluation honnête — le jeu de test étant souvent contaminé par l'entraînement ; (iii) l'analyse des journaux hors de l'infrastructure de l'entreprise impose un transfert de données sensible.
+Un attaquant ayant obtenu un accès initial cherche à **élargir ses privilèges** (escalade IAM), **créer des backdoors** (clés, rôles de confiance), **désactiver la surveillance** (StopLogging) puis **pérenniser son accès** — tactiques *Privilege Escalation*, *Persistence*, *Defense Evasion* (MITRE ATT&CK). Les outils existants souffrent de faux positifs saturant les SOC, d'évaluations ML contaminées par l'entraînement, et d'un transfert de journaux vers des services externes.
 
 ### 1.2 Présentation du projet
 
 #### 1.2.1 L'École Marocaine des Sciences de l'Ingénieur (EMSI)
 
-L'EMSI forme des ingénieurs d'application dans les domaines de l'informatique et des réseaux. Le présent projet est réalisé dans le cadre du module *Intelligence Artificielle pour la Cybersécurité*, qui porte sur l'application des techniques d'apprentissage automatique aux problématiques de sécurité des systèmes d'information.
+L'EMSI forme des ingénieurs d'application en informatique et réseaux. Le projet est réalisé dans le cadre du module *Intelligence Artificielle pour la Cybersécurité*.
 
 #### 1.2.2 CloudTrail Sentinel
 
-CloudTrail Sentinel est une application web locale d'analyse de journaux AWS CloudTrail. Elle importe des fichiers de journaux (JSON, JSONL, gzip), les normalise, pseudonymise les identités, applique un moteur de règles de détection IAM et calcule des scores issus de deux modèles d'apprentissage automatique entraînés localement. Une interface d'investigation permet de consulter les événements, les alertes, les identités, les règles et les modèles, d'annoter les détections et de suivre leur statut.
+Application web locale d'analyse de journaux CloudTrail : import (JSON, JSONL, gzip), normalisation, pseudonymisation, moteur de règles IAM et scores de deux modèles locaux. Interface d'investigation : événements, alertes, identités, règles, modèles, annotation et suivi des statuts.
 
 #### 1.2.3 Périmètre et environnement
 
-Le projet est livré en mode **laboratoire avec authentification** : la collecte AWS réelle est désactivée (`AWS_ENABLED=false`) et aucun appel n'est effectué vers le cloud. Les données utilisées sont exclusivement des corpus publics de recherche et des scénarios fictifs de laboratoire. Aucun scan ni test n'a été réalisé sur une cible tierce.
+Le projet est livré en mode **laboratoire avec authentification** : la collecte AWS est désactivée (`AWS_ENABLED=false`), aucun appel n'est effectué vers le cloud, et seules des données publiques de recherche et des scénarios fictifs sont utilisés — aucun scan ni test sur cible tierce.
 
 ### 1.3 Problématique
 
-Comment détecter de manière fiable les activités suspectes — notamment d'escalade de privilèges et de réduction de journalisation — dans des journaux CloudTrail volumineux, **en local**, avec des résultats **traçables et réévaluables** ?
-
-Trois exigences en découlent :
-1. **Détection multi-signal** : combiner des règles explicites (interprétables, auditables) et des modèles d'apprentissage (capables de repérer des comportements inhabituels non couverts par les règles).
-2. **Évaluation rigoureuse** : comparer les approches sur un jeu de test **séparé** de l'entraînement, avec une baseline honnête, et publier les métriques (précision, rappel, F1, Average Precision) plutôt que de sur-promettre.
-3. **Exploitabilité opérationnelle** : fournir une interface d'investigation avec traçabilité des décisions (notes d'analyste, journal d'audit), sans dépendre de services cloud externes.
+Comment détecter de manière fiable les activités suspectes — escalade IAM et réduction de journalisation — dans des journaux CloudTrail volumineux, **en local**, avec des résultats **traçables et réévaluables** ? Trois exigences en découlent : une **détection multi-signal** (règles explicites + modèles ML), une **évaluation rigoureuse** (baseline honnête, jeu de test séparé, métriques publiées) et une **exploitabilité opérationnelle** (interface d'investigation, traçabilité des décisions, aucun service cloud externe).
 
 ### 1.4 Cadre du projet
 
 #### 1.4.1 Présentation du projet
 
-Le projet porte sur la version **CloudTrail Sentinel 2.0.0**, application web de laboratoire livrée avec authentification. Le dépôt Git du projet contient l'intégralité des livrables : code source, README d'installation, scripts d'exécution, dépendances verrouillées, jeux de tests et données d'exemple synthétiques.
+Le projet porte sur la version **CloudTrail Sentinel 2.0.0**, livrée avec authentification. Le dépôt Git contient l'intégralité des livrables : code source, README d'installation, scripts, dépendances verrouillées, jeux de tests et données d'exemple synthétiques.
 
 #### 1.4.2 Objectifs généraux et spécifiques du projet
 
-**Tableau 1 — Objectifs du projet**
-
-| # | Objectif | Critère d'acceptation |
-|---|---|---|
-| O1 | Importer et normaliser des journaux CloudTrail (JSON, JSONL, gzip) | 4 216 événements importés, rejeu idempotent (0 ajout) |
-| O2 | Détecter les configurations et séquences IAM suspectes | 15 règles + 5 séquences, alertes créées et dédupliquées |
-| O3 | Calculer des scores de modèles sur fenêtres d'acteur | Scores IF et RF persistés, mode observation |
-| O4 | Évaluer rigoureusement les approches | Baseline vs ML sur jeu de test séparé, métriques publiées |
-| O5 | Fournir une interface d'investigation complète | Dashboard, alertes, notes, export, persistance |
-| O6 | Garantir la traçabilité et la reproductibilité | Journal d'audit, manifeste de recette, `qa/verify.py` |
+Importer et normaliser des journaux (4 216 événements, rejeu idempotent) ; détecter les configurations et séquences IAM suspectes (15 règles + 5 séquences) ; calculer des scores de modèles sur fenêtres d'acteur (IF et RF en observation) ; évaluer les approches (baseline vs ML sur jeu de test séparé) ; fournir une interface d'investigation ; garantir traçabilité et reproductibilité (`qa/verify.py`).
 
 ### 1.5 Missions et tâches
 
-Les tâches réalisées couvrent l'ensemble de la chaîne : étude préalable et répartition des données ; conception du schéma de base (entités événements, alertes, identités, corrélations, prédictions) ; implémentation du moteur de détection (matchers YAML, corrélation de séquences, facteurs de risque) ; implémentation de l'ingestion (lecture bornée ijson, récépissés, pseudonymisation HMAC-SHA256) ; entraînement et export des forêts (scikit-learn 1.9.1, graine 1301) ; développement de l'interface React ; mise en place des tests (pytest, Vitest, Playwright) et de la recette automatisée ; rédaction de la documentation d'installation et d'exploitation.
+Les tâches couvrent : étude préalable et données ; conception du schéma ; moteur de détection (YAML, séquences) ; ingestion (lecture bornée, pseudonymisation HMAC-SHA256) ; entraînement des forêts (graine 1301) ; interface React ; tests et documentation.
 
 ### 1.6 Conclusion
 
@@ -238,39 +213,31 @@ Le contexte cloud rend la détection d'activités IAM suspectes critique et les 
 
 ### 2.1 Introduction
 
-La réussite d'un projet de développement logiciel repose autant sur la qualité technique que sur l'organisation du travail. Ce chapitre présente la structure de l'équipe, la méthodologie adoptée, les outils de collaboration utilisés et le planning suivi pour mener à bien le projet CloudTrail Sentinel.
+Ce chapitre présente la structure de l'équipe, la méthodologie adoptée, les outils de collaboration et le planning du projet CloudTrail Sentinel.
 
 ### 2.2 Structure et organisation de l'équipe projet
 
-Le projet est réalisé par un binôme d'étudiants de l'EMSI, composé de deux membres équivalents en responsabilités, chacun endossant un ensemble de tâches complémentaires couvrant l'ensemble de la chaîne de développement.
+Le projet est réalisé par un binôme d'étudiants de l'EMSI, chacun endossant un ensemble de tâches complémentaires couvrant toute la chaîne de développement.
 
-**Tableau 2 — Contributions de l'équipe**
+**Tableau 1 — Contributions de l'équipe**
 
 | Membre | Contributions principales |
 |---|---|
-| **Hamza Yazidi** | Étude préallable, partitionnement et documentation des données ; Moteur de détection (règles YAML, séquences, corrélation) ; Entraînement et export des modèles (IF, RF) et protocole d'évaluation ; Rédaction du présent rapport. |
-| **Ayoub Ouijili** | Architecture backend (API FastAPI, ingestion, pseudonymisation, migrations) ; Interface React (9 vues, investigation, exports) ; Tests et recette (pytest, Vitest, Playwright, Docker) ; Documentation d'installation et d'exploitation. |
-
-> *Note : compléter la répartition réelle du travail avant la soutenance (chiffres de contribution optionnels : nombre de commits, de fichiers, de tests).*
+| **Hamza Yazidi** | Étude préallable et documentation des données ; Moteur de détection (règles YAML, séquences, corrélation) ; Entraînement et évaluation des modèles (IF, RF) ; Rédaction du rapport. |
+| **Ayoub Ouijili** | Architecture backend (API FastAPI, ingestion, pseudonymisation, migrations) ; Interface React (9 vues, investigation, exports) ; Tests et recette (pytest, Vitest, Playwright, Docker) ; Documentation. |
 
 ### 2.3 Méthodologies de gestion de projet utilisées
 
-Le projet a été conduit selon une approche **itérative et incrémentale** : chaque fonctionnalité est développée, testée puis intégrée avant de passer à la suivante. Cette approche permet de disposer en permanence d'une version exécutable et de détecter tôt les régressions.
-
-Les livraisons ont été versionnées à chaque étape significative via Git, avec des messages de commit explicites décrivant la modification apportée. Les tests automatisés ont été exécutés à chaque livraison, garantissant que les évolutions n'introduisent pas de régression.
+Approche **itérative et incrémentale** : chaque fonctionnalité est développée, testée puis intégrée avant la suivante, garantissant une version exécutable permanente. Livraisons versionnées via Git et tests automatisés exécutés à chaque livraison.
 
 ### 2.4 Outils de collaboration
 
-Le projet s'appuie sur les outils suivants :
-
-- **Git / GitHub** : contrôle de version du code source, historique complet des modifications, dépôt distant accessible à l'équipe.
-- **Make** : automatisation des commandes récurrentes (installation, build, tests, entraînement, évaluation).
-- **Docker / Docker Compose** : conteneurisation de l'application et de sa base de données pour garantir la reproductibilité de l'environnement.
-- **pytest / Vitest / Playwright** : suites de tests automatisés (backend, interface, parcours navigateur).
+- **Git / GitHub** : contrôle de version, historique complet, dépôt distant.
+- **Make** : automatisation des commandes (installation, build, tests, entraînement, évaluation).
+- **Docker / Docker Compose** : conteneurisation pour la reproductibilité.
+- **pytest / Vitest / Playwright** : suites de tests (backend, interface, navigateur).
 
 ### 2.5 Diagramme de Gantt
-
-Le planning ci-dessous retrace les grandes phases du projet, de l'étude préalable à la soutenance.
 
 ![Gantt](rapport/figures/gantt.png)
 
@@ -286,41 +253,41 @@ L'organisation du binôme, la méthodologie itérative et les outils de collabor
 
 ### 3.1 Introduction
 
-L'étude conceptuelle est une étape cruciale dans le cycle de vie du développement de tout système d'information. Ce chapitre présente les besoins fonctionnels et non fonctionnels du projet, puis la modélisation du système à l'aide des diagrammes UML.
+Ce chapitre présente les besoins fonctionnels et non fonctionnels du projet, puis la modélisation du système avec les diagrammes UML.
 
 ### 3.2 Besoins fonctionnels
 
-**Tableau 3 — Besoins fonctionnels**
+**Tableau 2 — Besoins fonctionnels**
 
 | # | Besoin | Description |
 |---|---|---|
-| BF1 | Import de journaux | Import de fichiers CloudTrail (JSON, JSONL, gzip) ou du lot public, avec récépissé et provenance |
-| BF2 | Analyse | Normalisation, pseudonymisation des identités, détection par règles et calcul des scores ML |
-| BF3 | Consultation des événements | Liste paginée, filtres (risque, statut, source, région, scénario), tri, export JSON, détail |
-| BF4 | Gestion des alertes | Liste filtrable, détail avec preuves et facteurs de risque, changement de statut, notes d'analyste |
-| BF5 | Vue IAM | Consultation des identités et des groupes de corrélation |
-| BF6 | Gestion des règles | Consultation et activation/désactivation des règles de détection |
-| BF7 | Modèles et évaluations | Consultation des versions de modèles, métriques et détails de prédiction |
-| BF8 | Administration | Gestion des comptes, des réglages et du journal d'audit (réservé aux administrateurs) |
+| BF1 | Import de journaux | Fichiers CloudTrail (JSON, JSONL, gzip) ou lot public, récépissé et provenance |
+| BF2 | Analyse | Normalisation, pseudonymisation, détection par règles, calcul des scores ML |
+| BF3 | Consultation des événements | Pagination, filtres, tri, export JSON, détail |
+| BF4 | Gestion des alertes | Filtres, détail (preuves, facteurs), statuts, notes d'analyste |
+| BF5 | Vue IAM | Identités et groupes de corrélation |
+| BF6 | Gestion des règles | Consultation, activation/désactivation |
+| BF7 | Modèles et évaluations | Versions, métriques, détails de prédiction |
+| BF8 | Administration | Comptes, réglages, journal d'audit (admin uniquement) |
 
 ### 3.3 Besoins non fonctionnels
 
-**Tableau 4 — Besoins non fonctionnels**
+**Tableau 3 — Besoins non fonctionnels**
 
 | # | Besoin | Description |
 |---|---|---|
-| BNF1 | Sécurité | Authentification obligatoire, trois rôles (admin, analyst, reader), mots de passe Argon2, en-têtes CSP |
-| BNF2 | Confidentialité | Pseudonymisation HMAC-SHA256 des identités, aucune donnée envoyée à l'extérieur |
-| BNF3 | Performance | Import et analyse de 4 216 événements en moins de 3 secondes ; lectures API sous 25 ms |
-| BNF4 | Traçabilité | Journal d'audit de toutes les actions sensibles, notes horodatées avec auteur |
-| BNF5 | Reproductibilité | Dépendances verrouillées, graine fixe, manifeste de recette vérifiable |
-| BNF6 | Portabilité | Exécution locale (macOS/Linux) ou en conteneur Docker, sans compte cloud requis |
+| BNF1 | Sécurité | Authentification, 3 rôles, Argon2, en-têtes CSP |
+| BNF2 | Confidentialité | Pseudonymisation HMAC-SHA256, aucune donnée sortante |
+| BNF3 | Performance | 4 216 événements en < 3 s ; lectures API < 25 ms |
+| BNF4 | Traçabilité | Journal d'audit, notes horodatées avec auteur |
+| BNF5 | Reproductibilité | Dépendances verrouillées, graine fixe, manifeste vérifiable |
+| BNF6 | Portabilité | macOS/Linux ou Docker, sans compte cloud |
 
 ### 3.4 Modélisation avec les diagrammes UML
 
 #### 3.4.1 Diagramme de cas d'utilisation
 
-Le diagramme ci-dessous identifie les acteurs du système (Analyste et Administrateur) et les fonctionnalités principales qu'ils utilisent.
+Le diagramme identifie les acteurs (Analyste, Administrateur) et les fonctionnalités principales du système.
 
 ![Cas d'utilisation](rapport/figures/uml-cas-utilisation.png)
 
@@ -328,7 +295,7 @@ Le diagramme ci-dessous identifie les acteurs du système (Analyste et Administr
 
 #### 3.4.2 Diagramme de classe
 
-Le diagramme de classes modélise les principales entités du système et leurs relations : les événements CloudTrail, les alertes de sécurité, les règles de détection, les identités IAM, les prédictions des modèles et les comptes opérateurs.
+Le diagramme de classes modélise les entités principales : événements CloudTrail, alertes, règles, identités IAM, prédictions et opérateurs.
 
 ![Classes](rapport/figures/uml-classes.png)
 
@@ -336,7 +303,7 @@ Le diagramme de classes modélise les principales entités du système et leurs 
 
 #### 3.4.3 Diagramme de séquence
 
-Le diagramme de séquence illustre le flux principal : connexion de l'analyste, import d'un fichier de journaux (lecture bornée et pseudonymisation), puis lancement de l'analyse qui applique les règles et calcule les scores avant de persister les alertes et les prédictions.
+Le diagramme illustre le flux principal : connexion, import (lecture bornée + pseudonymisation), analyse (règles + scores IF/RF), persistance des alertes et prédictions.
 
 ![Séquence](rapport/figures/uml-sequence.png)
 
@@ -344,7 +311,7 @@ Le diagramme de séquence illustre le flux principal : connexion de l'analyste, 
 
 #### 3.4.4 Diagramme d'activité
 
-Le diagramme d'activité décrit le pipeline de détection : de l'import des journaux jusqu'à la création d'une alerte ou à la simple persistance d'une prédiction en mode observation, en passant par la pseudonymisation, le fenêtrage par acteur et l'application des signaux de détection.
+Le diagramme décrit le pipeline de détection : de l'import jusqu'à la création d'une alerte ou à la persistance d'une prédiction en observation.
 
 ![Activité](rapport/figures/uml-activite.png)
 
@@ -360,7 +327,7 @@ L'analyse et la conception ont permis de clarifier les besoins fonctionnels et n
 
 ### 4.1 Architecture de l'application
 
-L'application adopte une architecture **monolithique modulaire** déployable en conteneur unique : FastAPI sert à la fois l'API REST (`/api/*`) et l'interface compilée (SPA React), PostgreSQL (ou SQLite pour le lanceur portable) assure la persistance, et un worker optionnel traite les files de collecte. La séparation des responsabilités est structurelle : couche API (routes REST), couche services (ingestion, normalisation, détection, ML), couche domaine (entités SQLAlchemy) et couche présentation (React).
+Architecture **monolithique modulaire** : FastAPI sert l'API REST et l'interface React compilée, PostgreSQL (ou SQLite) assure la persistance, un worker optionnel traite les files. Couches séparées : routes REST, services (ingestion, détection, ML), domaine (SQLAlchemy), présentation (React).
 
 ![Architecture](rapport/figures/architecture.png)
 
@@ -370,88 +337,80 @@ L'application adopte une architecture **monolithique modulaire** déployable en 
 
 #### 4.2.1 Développement du back end avec Python et FastAPI
 
-Le back end est développé en **Python 3.12** avec le framework **FastAPI**, qui fournit des contrats d'API auto-documentés (OpenAPI), une validation des données via Pydantic et de bonnes performances asynchrones. La persistance est assurée par **SQLAlchemy 2.0** avec des migrations **Alembic**. La lecture incrémentale des gros fichiers de journaux utilise **ijson**, et les clients AWS optionnels reposent sur **boto3** (désactivés par défaut).
+Python 3.12 avec FastAPI (contrats OpenAPI, validation Pydantic), SQLAlchemy 2.0 et Alembic pour la persistance, ijson pour la lecture incrémentale, boto3 pour la collecte AWS optionnelle (désactivée), scikit-learn 1.9.1 pour les modèles.
 
 #### 4.2.2 Développement du front end avec React
 
-L'interface est développée avec **React 18** et **TypeScript**, compilée par **Vite** et stylée avec **Tailwind CSS**. Les graphiques sont produits par **Recharts**, la navigation par **React Router** et les icônes par **Lucide React**. L'interface est testée avec **Vitest** et **Testing Library**.
+React 18 + TypeScript, compilation Vite, style Tailwind CSS, graphiques Recharts, navigation React Router, icônes Lucide React ; tests Vitest + Testing Library.
 
 #### 4.2.3 Base de données
 
-Le projet utilise **PostgreSQL 16** en environnement de test et de production conteneurisée, et **SQLite** pour le lanceur portable. Le schéma comprend dix tables : événements, alertes, règles, identités, groupes de corrélation, réglages, journal d'audit, jobs d'import, prédictions et opérateurs. Les migrations sont gérées par Alembic.
+PostgreSQL 16 (test/production conteneurisée) et SQLite (lanceur portable). Le schéma comprend dix tables : événements, alertes, règles, identités, groupes de corrélation, réglages, audit, jobs d'import, prédictions et opérateurs. Migrations Alembic.
 
 #### 4.2.4 Communication et sécurité
 
-La communication entre le front end et le back end repose sur des appels REST en JSON. La sécurité est assurée par : l'authentification obligatoire (sessions), les trois rôles d'autorisation, le hachage Argon2 des mots de passe, la pseudonymisation HMAC-SHA256 des identités, les en-têtes de sécurité (CSP, X-Frame-Options, nosniff), le durcissement des uploads (80 Mo maximum, extensions autorisées) et la séparation stricte des espaces laboratoire et d'exploitation.
+Appels REST JSON ; authentification obligatoire (sessions), 3 rôles, hachage Argon2, pseudonymisation HMAC-SHA256, en-têtes CSP/X-Frame-Options/nosniff, uploads durcis (80 Mo max), séparation stricte espaces lab/live.
 
 #### 4.2.5 Outils de collaboration
 
-Le projet utilise **Git** et **GitHub** pour le contrôle de version, **Make** pour l'automatisation des commandes, **Docker** pour la conteneurisation, **Ruff** et **pip-audit** pour le contrôle de qualité des dépendances, et **pytest**, **Vitest** et **Playwright** pour les tests.
+Git/GitHub, Make, Docker, Ruff, pip-audit, pytest/Vitest/Playwright.
 
 ### 4.3 Plateforme et outils de développement
 
-Le développement a été réalisé sous **macOS** (Apple Silicon) avec **Python 3.12**, **Node.js 24+** et **npm**. L'interface a été développée avec **Visual Studio Code** ; l'API a été testée avec les documents **Swagger/OpenAPI** générés par FastAPI (`/api/docs`). La recette a utilisé **Chrome** via Playwright et une instance **PostgreSQL 16**.
+macOS (Apple Silicon), Python 3.12, Node.js 24+, Visual Studio Code ; API testée via Swagger (`/api/docs`) ; recette Chrome (Playwright) + PostgreSQL 16.
 
 ### 4.4 Mise en œuvre
 
 #### 4.4.1 Données et protocole d'évaluation
 
-Les données proviennent exclusivement de **jeux publics** et de **scénarios fictifs de laboratoire** ; aucune donnée privée ni scan de cible tierce n'a été utilisé.
+Les données sont exclusivement **publiques** et de **scénarios fictifs** ; aucune donnée privée ni scan de cible tierce.
 
-**Tableau 6 — Sources de données**
+**Tableau 4 — Sources de données**
 
 | Source | Période UTC 2026 | Lignes | Positifs | Usage |
 |---|---|---:|---:|---|
-| ArielCyber — `base_a.zip` | 18–20 fév. | 16 495 | 0 | Calibration de l'Isolation Forest |
-| ArielCyber — `train_labeled_a.zip` | 27–28 avr. | 4 216 | 541 (tous S3) | Entraînement de la RF et régression |
-| ArielCyber — `TestOn` | 17 fév.–4 avr. | 24 087 | 2 585 | Évaluation finale séparée |
-| ryan91021 — `dataset.csv` | 7 janv.–25 fév. | 26 550 | aucun | Étude indépendante par heure |
+| ArielCyber — `base_a.zip` | 18–20 fév. | 16 495 | 0 | Calibration IF |
+| ArielCyber — `train_labeled_a.zip` | 27–28 avr. | 4 216 | 541 (S3) | Entraînement RF |
+| ArielCyber — `TestOn` | 17 fév.–4 avr. | 24 087 | 2 585 | Évaluation finale |
+| ryan91021 — `dataset.csv` | 7 janv.–25 fév. | 26 550 | aucun | Étude horaire |
 
-**Licence :** le corpus ArielCyber est publiquement accessible (usage recherche, citation des auteurs ; pas de licence explicite à la racine) ; le CSV est déclaré anonymisé par son auteur ; le code est sous licence MIT. **Schéma :** événements au format natif CloudTrail (`eventID`, `eventTime`, `eventName`, `eventSource`, `awsRegion`, `userIdentity`, `requestParameters`, `errorCode`, `readOnly`, `managementEvent`, `eventCategory`) ; les archives étiquetées ajoutent `should_sample` et `attack_name` ; le CSV comporte 9 colonnes dérivées sans identité ni étiquette. **Partition :** aucun `eventID` commun entre lots, aucune clé d'acteur commune TestOn ↔ entraînement, étiquettes hors des vecteurs de features, protocole figé avant calcul (`evidence/recette/protocole.txt`). **Scripts :** `mission/probes/public_data.py`, `backend/study.py train|evaluate`, `qa/slices.py`.
+**Licence :** corpus publics (recherche, citation) ; code MIT. **Schéma :** champs CloudTrail (`eventID`, `eventTime`, `eventName`, `eventSource`, `awsRegion`, `userIdentity`, `requestParameters`, `errorCode`, `readOnly`, `managementEvent`, `eventCategory`) ; étiquettes `should_sample`/`attack_name` ; CSV sans identité ni étiquette. **Partition :** aucun `eventID` commun entre lots, étiquettes hors vecteurs, protocole figé avant calcul. **Scripts :** `mission/probes/public_data.py`, `backend/study.py`, `qa/slices.py`.
 
 #### 4.4.2 Interface de connexion
 
-L'application impose une authentification dès le premier accès. Au premier démarrage, le lanceur crée un compte administrateur local dont le mot de passe est défini par l'opérateur (14 à 256 caractères). Trois rôles sont disponibles : administrateur, analyste et lecteur.
+Authentification obligatoire, trois rôles (administrateur, analyste, lecteur), compte admin créé au premier démarrage.
 
 #### 4.4.3 Tableau de bord
 
-La page d'accueil présente les indicateurs clés (nombre d'événements, d'alertes, d'identités), les tendances temporelles, la répartition des alertes par sévérité et par règle, ainsi que les dernières détections.
-
-![Tableau de bord](../evidence/recette/tableau.png)
-
-**Figure 8 : Interface — tableau de bord**
+Indicateurs clés (événements, alertes, identités), tendances temporelles, répartition par sévérité et par règle, dernières détections — **capture en Annexe A**.
 
 #### 4.4.4 Consultation des événements
 
-La vue Événements permet de consulter les journaux importés avec pagination, recherche plein texte, filtres (niveau de risque, statut, source, région, scénario), tri par colonne, export JSON filtré et affichage du détail complet de chaque événement.
+Pagination, recherche plein texte, filtres (risque, statut, source, région, scénario), tri, export JSON filtré, détail complet de chaque événement.
 
 #### 4.4.5 Gestion des alertes et investigation
 
-La vue Alertes liste les détections avec leurs filtres (sévérité, règle, statut). Le détail d'une alerte affiche les preuves expurgées, les facteurs de risque, l'historique des statuts et permet d'ajouter des notes d'analyste horodatées. Le passage en investigation et la clôture sont tracés dans le journal d'audit.
+Liste filtrable (sévérité, règle, statut) ; détail avec preuves expurgées, facteurs de risque, historique de statuts ; notes d'analyste horodatées ; passage en investigation et clôture tracés au journal d'audit.
 
 #### 4.4.6 Modèles et évaluations
 
-La vue Modèles présente les versions de modèles actives (empreinte SHA-256), les métriques d'évaluation et le détail des prédictions, y compris les abstentions avec leur motif explicite.
+Versions actives (empreinte SHA-256), métriques d'évaluation, détails des prédictions avec abstentions motivées — **capture en Annexe A**.
 
-![Modèles](../evidence/recette/modeles.png)
+**Tableau 5 — Composants de la détection**
 
-**Figure 9 : Interface — modèles et évaluations**
-
-**Tableau 7 — Composants de la détection**
-
-| Composant | Ajustement et variables | Sortie |
+| Composant | Ajustement | Sortie |
 |---|---|---|
-| Règles | 15 règles + 5 séquences, score de base + bonus | Au moins une détection |
-| Volume (baseline) | Événements / fenêtre 15 min par acteur | > 34 événements (calibré) |
-| Isolation Forest | 128 arbres, calibration quantile 99 % (0,6532) | Score d'anomalie continu |
-| Random Forest | 96 arbres, encodage binaire, `balanced_subsample` | Score de classe ≥ 0,5, périmètre S3 |
-| Combinaison | OR des trois signaux | Marquage de fenêtre + classement |
+| Règles | 15 règles + 5 séquences | Au moins une détection |
+| Volume (baseline) | Fenêtre 15 min par acteur | > 34 événements |
+| Isolation Forest | 128 arbres, seuil quantile 99 % (0,6532) | Score d'anomalie |
+| Random Forest | 96 arbres, encodage binaire | Score ≥ 0,5 (S3) |
+| Combinaison | OR des signaux | Marquage + classement |
 
 #### 4.4.7 Résultats de l'évaluation et analyse des erreurs
 
-L'évaluation porte sur le lot **TestOn** (24 087 événements, 2 585 positifs), séparé de l'entraînement. Une fenêtre est positive dès qu'un de ses événements l'est. Parmi les 504 fenêtres éligibles (42 écartées pour identité ambiguë), 12 sont positives (prévalence 2,38 %).
+Évaluation sur **TestOn** (24 087 événements, 2 585 positifs), séparé de l'entraînement. Sur 504 fenêtres éligibles (42 écartées pour identité ambiguë), 12 positives (prévalence 2,38 %) :
 
-**Tableau 8 — Évaluation — tous les services (504 fenêtres, 12 positives)**
+**Tableau 6 — Évaluation — tous les services**
 
 | Détecteur | VP | FP | FN | VN | Précision | Rappel | F1 | AP | FP/1000 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -463,9 +422,11 @@ L'évaluation porte sur le lot **TestOn** (24 087 événements, 2 585 positifs),
 
 ![Courbes PR](rapport/figures/courbes-evaluation.png)
 
-**Figure 10 : Courbes précision–rappel**
+**Figure 8 : Courbes précision–rappel**
 
-**Tableau 9 — Évaluation — périmètre Management (474 fenêtres, 7 positives)**
+Sur le périmètre **Management** (474 fenêtres, 7 positives), la **Random Forest domine** : précision 50,0 %, rappel 85,7 %, **F1 0,632** (contre 0,077 pour les règles). Le volume d'alertes est de **29 fenêtres/journée présente** et le **délai médian de clôture théorique de 565,5 s**.
+
+**Tableau 7 — Évaluation — périmètre Management**
 
 | Détecteur | VP | FP | FN | VN | Précision | Rappel | F1 | AP |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -475,13 +436,7 @@ L'évaluation porte sur le lot **TestOn** (24 087 événements, 2 585 positifs),
 | **Random Forest** | **6** | **6** | **1** | **461** | **50,0 %** | **85,7 %** | **0,632** | **0,470** |
 | Combinaison | 6 | 42 | 1 | 425 | 12,5 % | 85,7 % | 0,218 | 0,201 |
 
-![Métriques](rapport/figures/metrics-comparison.png)
-
-**Figure 11 : Comparaison des métriques**
-
-Le volume d'alertes se monte à **29 fenêtres signalées par journée présente** (8, 55 et 24 sur trois journées) ; le **délai médian de clôture théorique** est de **565,5 secondes**. L'analyse des erreurs par service (Tableau 10) révèle que la RF **manque les six positifs IAM et les deux STS** — biais structurel lié aux 541 positifs d'entraînement tous S3.
-
-**Tableau 10 — Analyse des erreurs par service (TestOn)**
+**Tableau 8 — Analyse des erreurs par service (TestOn)**
 
 | Service | Uniques | Positifs | VP RF | FP RF | VP règles | FP règles |
 |---|---:|---:|---:|---:|---:|---:|
@@ -490,30 +445,26 @@ Le volume d'alertes se monte à **29 fenêtres signalées par journée présente
 | S3 | 8 866 | 2 577 | 653 | 1 201 | 0 | 0 |
 | Ensemble | 24 079 | 2 585 | 653 | 1 201 | 2 | 20 |
 
+La RF **manque les six positifs IAM et les deux STS** — biais structurel lié aux 541 positifs d'entraînement tous S3. Aucune approche n'est exploitable seule en automatique en global (meilleure précision : 16 %).
+
 #### 4.4.8 Tests et recette
 
-**Tableau 11 — Tests et validation**
+**Tableau 9 — Tests, validation et performance**
 
 | Niveau | Outil | Résultat |
 |---|---|---|
-| Unitaires backend | pytest + coverage | 155 tests · 0 échec · 87 % de couverture |
-| Unitaires frontend | Vitest + Testing Library | 18 tests · 0 échec |
-| Intégration | Playwright + PostgreSQL 16 | Imports simultanés, restauration, export : PASS |
-| Conteneurs | Docker Compose | Build + API + rejeu : PASS |
-| Preuves | `qa/verify.py --self-test` | 6 altérations de preuves rejetées |
-| Dépendances | pip-audit · npm audit | 0 vulnérabilité signalée |
+| Backend | pytest + coverage | 155 tests · 0 échec · 87 % |
+| Frontend | Vitest + Testing Library | 18 tests · 0 échec |
+| Intégration | Playwright + PostgreSQL 16 | PASS (imports, restauration, export) |
+| Conteneurs | Docker Compose | PASS |
+| Preuves | `qa/verify.py --self-test` | 6 altérations rejetées |
+| Performance | Import 4 216 lignes | 2,3 s · ~2 000 entrées/s · p95 API 20,6 ms |
 
-**Tableau 12 — Mesures de performance**
-
-| Lignes reçues | Secondes | Entrées/s | RSS en Mio |
-|---:|---:|---:|---:|
-| 500 | 0,3050 | 1 639 | 269,6 |
-| 2 000 | 1,0077 | 1 985 | 282,4 |
-| 13 895 | 6,4112 | 2 167 | 271,1 |
+Une régression de référence a été corrigée : HTTP 500 (collision `iam_identities.arn`) → HTTP 200, 6 alertes, rejeu idempotent (0 ajout).
 
 #### 4.4.9 Scénario de vérification en direct
 
-Le mandat exige une vérification partant d'une base vide et retrouvant une prédiction grâce à son identifiant : base neuve → import du lot public (4 216 événements, 2,3 s) → 6 alertes créées → rejeu idempotent (0 ajout) → retrouver l'événement `e374de02…` (action `CreatePolicy`) dans la vue Modèles (RF 0,0469 hors S3, IF 0,6432) → alerte `ALT-D0B4DC88` passée en investigation avec note → persistance après redémarrage. Les 4 216 paires de scores ont été confrontées au calcul hors ligne (écart maximal 0).
+Base neuve → import du lot public (4 216 événements, 2,3 s) → 6 alertes → rejeu idempotent → retrouver l'événement `e374de02…` (action `CreatePolicy`) dans la vue Modèles (RF 0,0469 hors S3, IF 0,6432) → alerte `ALT-D0B4DC88` en investigation avec note → persistance après redémarrage. Scores confrontés au calcul hors ligne (écart maximal 0).
 
 ### 4.5 Conclusion
 
@@ -523,15 +474,13 @@ Le quatrième chapitre a détaillé l'architecture technique de l'application : 
 
 ## Conclusion générale et perspectives
 
-Ce rapport a présenté le développement de **CloudTrail Sentinel**, une application web locale de détection d'activités suspectes dans les journaux AWS CloudTrail. L'objectif principal était de concevoir une solution combinant un moteur de règles IAM explicite et des modèles d'apprentissage automatique, évalués rigoureusement sur un jeu de test séparé de l'entraînement.
+Ce rapport a présenté le développement de **CloudTrail Sentinel**, application web locale de détection d'activités suspectes dans les journaux AWS CloudTrail, combinant un moteur de règles IAM explicite et des modèles d'apprentissage automatique évalués sur un jeu de test séparé de l'entraînement.
 
-Les résultats obtenus montrent que le **Random Forest domine nettement sur le périmètre Management** (F1 0,632, précision 50 %), que la **combinaison de signaux couvre 100 % des positifs** au prix de 75 faux positifs, et qu'aucune approche n'est exploitable seule en automatique sur l'ensemble des services. L'analyse des erreurs a documenté sans complaisance l'échec de la RF sur IAM et STS, liée au biais des données d'entraînement (positifs tous S3). Ces constats ont conduit à une décision d'exploitation claire : **les règles restent la source des alertes opérationnelles et les modèles sont maintenus en mode observation**.
+Les résultats montrent que le **Random Forest domine sur le périmètre Management** (F1 0,632, précision 50 %), que la **combinaison couvre 100 % des positifs** au prix de 75 faux positifs, et que l'analyse des erreurs documente l'échec de la RF sur IAM/STS (biais des données d'entraînement, positifs tous S3). La décision retenue : **les règles restent la source des alertes opérationnelles, les modèles sont maintenus en mode observation**.
 
-Sur le plan technique, l'application est entièrement testée (155 tests Python, 18 tests d'interface, recette PostgreSQL/Docker/Playwright), traçable (journal d'audit, notes d'analyste, manifeste de preuves) et reproductible (`qa/verify.py`). La pseudonymisation des identités, la séparation des espaces laboratoire et d'exploitation, et l'absence d'écriture AWS répondent aux contraintes de confidentialité du mandat.
+L'application est entièrement testée (155 tests Python, 18 tests d'interface, recette PostgreSQL/Docker/Playwright), traçable (journal d'audit, notes d'analyste) et reproductible (`qa/verify.py`), avec pseudonymisation des identités et absence d'écriture AWS.
 
-**Perspectives :** extension des étiquettes à IAM/STS pour l'approche supervisée, calibration des scores, surveillance de dérive et réentraînement périodique, vérification d'intégrité des journaux CloudTrail, et validation AWS en lecture seule sur périmètre autorisé — étapes nécessaires avant toute mise en production. Sur le plan pédagogique, ce projet a illustré l'importance d'une évaluation honnête : un résultat modeste mais rigoureux vaut mieux qu'un score élevé obtenu avec du data leakage.
-
----
+**Perspectives :** étiquettes IAM/STS pour la RF, calibration des scores, surveillance de dérive, intégrité des journaux CloudTrail, validation AWS en lecture seule. Ce projet a illustré qu'un résultat modeste mais rigoureux vaut mieux qu'un score élevé obtenu avec du data leakage.
 
 ## Annexe
 
@@ -541,20 +490,24 @@ Sur le plan technique, l'application est entièrement testée (155 tests Python,
 
 ![Modèles](../evidence/recette/modeles.png)
 
-**Annexe B — Courbes d'évaluation**
+**Annexe B — Comparaison des métriques**
 
-![Courbes](rapport/figures/courbes-evaluation.png)
+![Métriques](rapport/figures/metrics-comparison.png)
 
-**Annexe C — Régénération des figures**
+**Annexe C — Tableau 10 : Mesures de performance détaillées**
 
-Les figures de ce rapport sont régénérables depuis les rapports JSON de la recette :
+| Lignes reçues | Secondes | Entrées/s | RSS en Mio |
+|---:|---:|---:|---:|
+| 500 | 0,3050 | 1 639 | 269,6 |
+| 2 000 | 1,0077 | 1 985 | 282,4 |
+| 13 895 | 6,4112 | 2 167 | 271,1 |
+
+**Annexe D — Régénération des figures**
 
 ```bash
 python qa/figures.py evidence/recette   # courbes PR
 python rapport/build_rapport.py         # reconstruit le DOCX
 ```
-
----
 
 ## Référence
 
