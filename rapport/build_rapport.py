@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Génère rapport/Rapport-final.docx à partir de rapport/Rapport-final.md.
-Format : python-docx (pip install python-docx). Aucune dépendance externe.
+Structure calquée sur le rapport de référence (M. Afouaar) :
+page de garde, Dédicace, Remerciements, Résumé, Abstract, listes, table des
+matières, introduction, 4 chapitres, conclusion, annexe, référence.
+Numérotation romaine (III→) pour les liminaires, arabe (1→) pour le corps,
+en-tête courant « Chapitre N : titre ».
 """
 from __future__ import annotations
 
@@ -23,6 +27,11 @@ BLUE = RGBColor(0x1A, 0x73, 0xE8)
 DARK = RGBColor(0x20, 0x21, 0x24)
 GREY = RGBColor(0x5F, 0x63, 0x68)
 GREEN = RGBColor(0x13, 0x73, 0x33)
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+
+FRONT_TITLES = ("Dédicace", "Remerciements", "Résumé", "Abstract",
+                "Liste des abréviations", "Liste des figures",
+                "Liste des tableaux", "Table des matières")
 
 
 def set_cell_shading(cell, hex_color: str) -> None:
@@ -34,14 +43,12 @@ def set_cell_shading(cell, hex_color: str) -> None:
     tc_pr.append(shd)
 
 
-def add_page_number_footer(section) -> None:
-    footer = section.footer
-    p = footer.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("EMSI · CloudTrail Sentinel — Rapport de projet · ")
-    run.font.size = Pt(9)
-    run.font.color.rgb = GREY
-    run = p.add_run()
+def add_page_number_run(paragraph, prefix: str = "") -> None:
+    if prefix:
+        r = paragraph.add_run(prefix)
+        r.font.size = Pt(9)
+        r.font.color.rgb = GREY
+    run = paragraph.add_run()
     fld_begin = OxmlElement("w:fldChar")
     fld_begin.set(qn("w:fldCharType"), "begin")
     instr = OxmlElement("w:instrText")
@@ -52,6 +59,41 @@ def add_page_number_footer(section) -> None:
     run._r.append(fld_begin)
     run._r.append(instr)
     run._r.append(fld_end)
+
+
+def set_page_numbering(section, fmt: str, start: int) -> None:
+    """fmt: 'upperRoman' ou 'decimal'."""
+    sect_pr = section._sectPr
+    for old in sect_pr.findall(qn("w:pgNumType")):
+        sect_pr.remove(old)
+    pg = OxmlElement("w:pgNumType")
+    pg.set(qn("w:fmt"), fmt)
+    pg.set(qn("w:start"), str(start))
+    sect_pr.append(pg)
+
+
+def style_footer(section) -> None:
+    footer = section.footer
+    footer.is_linked_to_previous = False
+    p = footer.paragraphs[0]
+    p.clear() if hasattr(p, "clear") else None
+    for r in list(p.runs):
+        r._r.getparent().remove(r._r)
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    add_page_number_run(p)
+
+
+def style_header(section, text: str) -> None:
+    header = section.header
+    header.is_linked_to_previous = False
+    p = header.paragraphs[0]
+    for r in list(p.runs):
+        r._r.getparent().remove(r._r)
+    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    run = p.add_run(text)
+    run.font.size = Pt(9)
+    run.font.color.rgb = GREY
+    run.italic = True
 
 
 def configure_styles(doc: Document) -> None:
@@ -71,7 +113,6 @@ def configure_styles(doc: Document) -> None:
 
 
 def parse_inline(text: str, paragraph) -> None:
-    """Ajoute du texte avec **gras**, *italique* et `code` dans un paragraphe."""
     tokens = re.split(r"(\*\*.+?\*\*|\*[^*]+?\*|`[^`]+?`)", text)
     for tok in tokens:
         if not tok:
@@ -105,7 +146,7 @@ def add_markdown_table(doc: Document, rows: list[list[str]]) -> None:
         run = p.add_run(cell_text.replace("**", ""))
         run.bold = True
         run.font.size = Pt(9.5)
-        run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        run.font.color.rgb = WHITE
         set_cell_shading(cell, "1A73E8")
     for i, row in enumerate(data, start=1):
         for j, cell_text in enumerate(row[: len(header)]):
@@ -121,7 +162,6 @@ def add_markdown_table(doc: Document, rows: list[list[str]]) -> None:
 
 
 def add_figure(doc: Document, rel_path: str, caption: str, width_cm: float = 15.0) -> None:
-    # résoudre depuis rapport/
     candidates = [ROOT / rel_path, ROOT.parent / rel_path, ROOT / Path(rel_path).name]
     img = next((p for p in candidates if p.exists()), None)
     if img is None:
@@ -139,103 +179,94 @@ def add_figure(doc: Document, rel_path: str, caption: str, width_cm: float = 15.
     run.font.color.rgb = GREY
 
 
-def build() -> None:
-    doc = Document()
-    configure_styles(doc)
-    section = doc.sections[0]
-    section.top_margin = Cm(2.2)
-    section.bottom_margin = Cm(2.0)
-    section.left_margin = Cm(2.4)
-    section.right_margin = Cm(2.2)
-    add_page_number_footer(section)
-
-    lines = SRC.read_text(encoding="utf-8").splitlines()
-
-    # --- Page de garde ---
+def build_cover(doc: Document) -> None:
     logo = ROOT / "figures" / "logo-emsi.png"
     if logo.exists():
-        p_logo = doc.add_paragraph()
-        p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_logo.add_run().add_picture(str(logo), width=Cm(9.5))
-    inst = doc.add_paragraph()
-    inst.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = inst.add_run("ÉCOLE MAROCAINE DES SCIENCES DE L'INGÉNIEUR (EMSI)")
-    r.bold = True
-    r.font.size = Pt(13)
-    r.font.color.rgb = GREEN
-    r.font.name = "Calibri"
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.add_run().add_picture(str(logo), width=Cm(11))
 
-    title = doc.add_paragraph()
-    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    title.paragraph_format.space_before = Pt(18)
-    run = title.add_run("RAPPORT DE PROJET DE CONTRÔLE CONTINU")
-    run.bold = True
-    run.font.size = Pt(22)
-    run.font.color.rgb = BLUE
+    t = doc.add_paragraph()
+    t.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    t.paragraph_format.space_before = Pt(14)
+    r = t.add_run("RAPPORT DE PROJET DE FIN D'ÉTUDES")
+    r.bold = True
+    r.font.size = Pt(22)
+    r.font.color.rgb = DARK
 
     sub = doc.add_paragraph()
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = sub.add_run("Intelligence Artificielle pour la Cybersécurité — 2026/2027")
-    run.font.size = Pt(14)
-    run.font.color.rgb = DARK
+    r = sub.add_run("Intelligence Artificielle pour la Cybersécurité — Contrôle continu")
+    r.font.size = Pt(13)
+    r.font.color.rgb = GREY
 
     doc.add_paragraph()
-    for label, value in [
-        ("Sujet :", "CloudTrail Sentinel — Analyse locale des journaux AWS CloudTrail,\ndétection par règles IAM et évaluation de modèles d'apprentissage automatique"),
-        ("Réalisé par :", "Hamza Yazidi · Ayoub Ouijili"),
-        ("Encadrant pédagogique :", "[Nom Prénom]"),
-        ("Soutenu le :", "semaine du 21 décembre 2026"),
+    blocks = [
+        ("Sujet :", "CloudTrail Sentinel — Analyse locale des journaux AWS CloudTrail,\n"
+                    "détection par règles IAM et évaluation de modèles d'apprentissage automatique"),
+        ("Réalisé par :", "Hamza Yazidi\nAyoub Ouijili"),
+        ("Tuteurs :", "Encadrant pédagogique : [Nom Prénom]"),
+        ("Soutenu le :", "Semaine du 21 / 12 / 2026"),
         ("Dépôt Git :", "https://github.com/HamzaYazidi27/cloudtrail-sentinel"),
         ("Année universitaire :", "2026 / 2027"),
-    ]:
+    ]
+    for label, value in blocks:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r1 = p.add_run(label + " ")
+        p.paragraph_format.space_after = Pt(10)
+        r1 = p.add_run(label + "\n")
         r1.bold = True
         r1.font.size = Pt(12)
         r2 = p.add_run(value)
         r2.font.size = Pt(12)
 
-    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
-    # --- Corps du markdown ---
+def build() -> None:
+    doc = Document()
+    configure_styles(doc)
+
+    # --- Section 0 : page de garde (sans numérotation) ---
+    cover = doc.sections[0]
+    cover.top_margin = Cm(2.0)
+    cover.bottom_margin = Cm(1.8)
+    cover.left_margin = Cm(2.5)
+    cover.right_margin = Cm(2.3)
+    build_cover(doc)
+
+    # --- Section 1 : liminaires (romain à partir de III, comme la référence) ---
+    front = doc.add_section(WD_SECTION.NEW_PAGE)
+    front.top_margin = Cm(2.2); front.bottom_margin = Cm(2.0)
+    front.left_margin = Cm(2.4); front.right_margin = Cm(2.2)
+    set_page_numbering(front, "upperRoman", 3)
+    style_footer(front)
+    front.header.is_linked_to_previous = False
+
+    lines = SRC.read_text(encoding="utf-8").splitlines()
     i = 0
-    skip_front = True  # la page de garde est déjà écrite
     n = len(lines)
+    body_started = False
+    current_header = ""
+
     while i < n:
         line = lines[i]
 
-        # ignorer la page de garde du md (construite ci-dessus)
-        if skip_front:
-            if line.startswith("## Dédicace"):
-                skip_front = False
-            else:
-                i += 1
-                continue
-
-        # chaque section liminaire sur sa page (façon template)
-        if line.startswith("## ") and line[3:].strip() in ("Dédicace", "Remerciements", "Résumé", "Abstract",
-                                                           "Liste des abréviations", "Liste des figures",
-                                                           "Liste des tableaux", "Table des matières"):
-            doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+        # ignorer la page de garde du md
+        if not body_started and not re.match(r"^## ", line):
+            i += 1
+            continue
 
         # images ![..](..)
         m = re.match(r"!\[(.*?)\]\((.*?)\)", line.strip())
         if m:
-            # chercher le légende suivante "**Figure N — ...**" ou "Figure N —"
-            caption = ""
+            caption = m.group(1)
             j = i + 1
             while j < n and not lines[j].strip():
                 j += 1
             if j < n:
-                cm = re.match(r"\*\*Figure (\d+) — (.*?)\*\*", lines[j].strip())
+                cm = re.match(r"\*\*(Figure \d+ ?: ?.*?)\*\*", lines[j].strip())
                 if cm:
-                    caption = f"Figure {cm.group(1)} — {cm.group(2)}"
+                    caption = cm.group(1)
                     i = j
-                else:
-                    caption = m.group(1)
-            else:
-                caption = m.group(1)
             add_figure(doc, m.group(2), caption)
             i += 1
             continue
@@ -250,11 +281,49 @@ def build() -> None:
             continue
 
         # titres
-        if line.startswith("# "):
-            h = doc.add_heading(line[2:].strip(), level=0)
-            h.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        elif line.startswith("## "):
-            doc.add_heading(line[3:].strip(), level=1)
+        if line.startswith("## "):
+            title = line[3:].strip()
+            if title in FRONT_TITLES:
+                doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+                h = doc.add_heading(title, level=1)
+                h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            elif title == "Introduction générale":
+                # début du corps : section arabe à partir de 1
+                body = doc.add_section(WD_SECTION.NEW_PAGE)
+                body.top_margin = Cm(2.2); body.bottom_margin = Cm(2.0)
+                body.left_margin = Cm(2.4); body.right_margin = Cm(2.2)
+                set_page_numbering(body, "decimal", 1)
+                style_footer(body)
+                style_header(body, "Introduction générale")
+                current_header = "Introduction générale"
+                body_started = True
+                h = doc.add_heading(title, level=1)
+            elif title.startswith("Chapitre "):
+                # nouvelle section + en-tête courant
+                sec = doc.add_section(WD_SECTION.NEW_PAGE)
+                sec.top_margin = Cm(2.2); sec.bottom_margin = Cm(2.0)
+                sec.left_margin = Cm(2.4); sec.right_margin = Cm(2.2)
+                # la numérotation continue (pas de pgNumType)
+                style_footer(sec)
+                hdr = title.replace(" : ", " : ")
+                style_header(sec, hdr)
+                current_header = hdr
+                h = doc.add_heading(title, level=1)
+            else:
+                # Conclusion générale et perspectives / Annexe / Référence
+                if body_started and title in ("Conclusion générale et perspectives", "Annexe", "Référence"):
+                    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+                    sec.top_margin = Cm(2.2); sec.bottom_margin = Cm(2.0)
+                    sec.left_margin = Cm(2.4); sec.right_margin = Cm(2.2)
+                    style_footer(sec)
+                    style_header(sec, title)
+                    current_header = title
+                else:
+                    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+                h = doc.add_heading(title, level=1)
+                if title in ("Conclusion générale et perspectives", "Annexe", "Référence"):
+                    h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            body_started = True if title in FRONT_TITLES else body_started
         elif line.startswith("### "):
             doc.add_heading(line[4:].strip(), level=2)
         elif line.startswith("#### "):
@@ -262,7 +331,6 @@ def build() -> None:
         elif line.strip() == "---":
             i += 1
             continue
-        # code block
         elif line.strip().startswith("```"):
             i += 1
             buf = []
@@ -275,40 +343,23 @@ def build() -> None:
             run.font.name = "Consolas"
             run.font.size = Pt(9.5)
             p.paragraph_format.left_indent = Cm(1.0)
-            p.paragraph_format.space_before = Pt(6)
-            p.paragraph_format.space_after = Pt(6)
             continue
-        # blockquote
         elif line.startswith("> "):
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Cm(1.2)
             run = p.add_run(line[2:].strip())
             run.italic = True
             run.font.color.rgb = GREY
-        # liste à puces
         elif re.match(r"^[-*] ", line.strip()):
             p = doc.add_paragraph(style="List Bullet")
             parse_inline(line.strip()[2:], p)
-        # liste numérotée
         elif re.match(r"^\d+\. ", line.strip()):
             p = doc.add_paragraph(style="List Number")
             parse_inline(re.sub(r"^\d+\. ", "", line.strip()), p)
-        # texte courant
         elif line.strip():
             p = doc.add_paragraph()
             parse_inline(line.strip(), p)
         i += 1
-
-    # --- Note de contribution (fin) ---
-    doc.add_paragraph()
-    note = doc.add_paragraph()
-    run = note.add_run(
-        "Note : compléter la page de garde (noms), la répartition des contributions "
-        "et vérifier les numéros de figure/page avant impression."
-    )
-    run.italic = True
-    run.font.size = Pt(9)
-    run.font.color.rgb = GREY
 
     doc.save(str(OUT))
     print(f"OK → {OUT}")
