@@ -1,5 +1,7 @@
 # État de la livraison 2.0.0
 
+**16 décembre 2026** · Documentation de soutenance ajoutée (aucune modification applicative) : `rapport/` (Rapport-final.md/.docx, 8–12 pages, structure du référentiel M. Afouaar, figures régénérées depuis `evidence/recette/evaluation.json`), `presentation/` (18 slides .pptx + slides.md, plan imposé du PDF de consignes), `rapport/CONFORMITE-CONSIGNES.md` (checklist de conformité). Reste à compléter : noms des membres du binôme et répartition des contributions ; démonstration live de 7 minutes sur entrée hors entraînement (lot TestOn).
+
 **14 décembre 2026** · Empreinte de la copie applicative `8f13db07d70e47321310a7f78cd56228df0310c9a672e1730ae1d35738c63efe`. Le [manifeste](evidence/recette/manifest.json) précise les versions, commandes, périmètres et entrées.
 
 | Étape | Constat et décision |
